@@ -2,13 +2,14 @@ import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
 import { useRef, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
-import { Text } from '@/components/ui/text';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { PrimaryButton, SecondaryButton } from '@/components/ui/buttons';
 import { AlertCard } from '@/components/ui/feedback';
 import { AppLogo } from '@/components/ui/navigation';
 import { Icon, ui } from '@/components/ui/shared';
+import { Text } from '@/components/ui/text';
+import { getLanguageOption } from '@/constants/languages';
 import { useApp } from '@/context/AppContext';
 import { languageTextProps, useCopy } from '@/locales';
 import { Features } from '@/theme/features';
@@ -21,13 +22,14 @@ const benefits = [
   { copyKey: 'billsAndStock', ...Features.billing },
   { copyKey: 'grow', ...Features.intelligence },
 ] as const;
-const tamil = languageTextProps('ta-IN');
 
 export default function WelcomeScreen() {
   const router = useRouter();
   const { account, initializing, enterDemoShop, preferredLanguage } = useApp();
   const t = useCopy();
-  const inTamil = useCopy('ta');
+  const language = getLanguageOption(preferredLanguage);
+  const secondLanguage = getLanguageOption(preferredLanguage === 'ta' ? 'en' : 'ta');
+  const translateTagline = useCopy(secondLanguage.code);
   const demoInProgress = useRef(false);
   const [enteringDemo, setEnteringDemo] = useState(false);
   const [demoFailed, setDemoFailed] = useState(false);
@@ -52,10 +54,22 @@ export default function WelcomeScreen() {
     <SafeAreaView style={styles.screen}>
       <ScrollView contentContainerStyle={styles.content}>
         <View style={styles.brand}>
-          <AppLogo size={48} />
+          <View style={styles.brandHeader}>
+            <AppLogo size={48} />
+            <SecondaryButton
+              label={t('dashboard.language', { language: language.nativeName })}
+              icon="language-outline"
+              disabled={initializing || enteringDemo}
+              onPress={() => router.push('/language?from=welcome')}
+            />
+          </View>
           <View style={styles.taglines}>
-            <Text style={[Typography.body, styles.tagline]}>{t('welcome.tagline')}</Text>
-            {preferredLanguage !== 'ta' && <Text {...tamil} style={[Typography.body, styles.tagline]}>{inTamil('welcome.tagline')}</Text>}
+            <Text {...languageTextProps(language.locale)} style={[Typography.body, styles.tagline]}>
+              {t('welcome.tagline')}
+            </Text>
+            <Text {...languageTextProps(secondLanguage.locale)} style={[Typography.body, styles.tagline]}>
+              {translateTagline('welcome.tagline')}
+            </Text>
           </View>
         </View>
 
@@ -108,11 +122,12 @@ export default function WelcomeScreen() {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: Colors.background },
   content: { padding: Spacing.md, paddingBottom: Spacing.lg, gap: Spacing.md },
-  brand: {
+  brand: { gap: Spacing.sm },
+  brandHeader: {
     flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center',
     justifyContent: 'space-between', gap: Spacing.sm,
   },
-  taglines: { flexShrink: 1 },
+  taglines: { gap: Spacing.xs },
   tagline: { color: Colors.primary },
   intro: { gap: Spacing.xs },
   heroTitle: { color: Colors.primary },

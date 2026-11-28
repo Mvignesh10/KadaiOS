@@ -85,6 +85,8 @@ class InventoryResponse(BaseModel):
     next_expiry_date: str | None
     is_low_stock: bool
     is_near_expiry: bool
+    archived_at: str | None = None
+    localized_names: dict[LanguageCode, str] = Field(default_factory=dict)
 
 
 class BatchResponse(BaseModel):
@@ -95,11 +97,12 @@ class BatchResponse(BaseModel):
     purchase_date: str
     expiry_date: str | None
     is_expired: bool
+    purchase_price_paise: int | None = None
 
 
 class TransactionResponse(BaseModel):
     id: int
-    kind: Literal["sale", "expense"]
+    kind: Literal["sale", "expense", "income"]
     title: str
     occurred_at: str
     amount_paise: int
@@ -132,7 +135,7 @@ class DashboardAlert(BaseModel):
 
 class DashboardEvent(BaseModel):
     id: int
-    kind: Literal["sale", "expense", "stock_in", "stock_out"]
+    kind: Literal["sale", "expense", "income", "stock_in", "stock_out"]
     occurred_at: str
     title: str | None = None
     amount_paise: int | None = None
@@ -153,9 +156,14 @@ class DashboardResponse(BaseModel):
     today_expenses: float
     today_sales_paise: int
     today_expenses_paise: int
+    today_received_paise: int
+    outstanding_paise: int
+    today_net_flow_paise: int
+    today_bill_count: int
     product_count: int
     available_product_count: int
     low_stock_count: int
+    out_of_stock_count: int
     near_expiry_count: int
     alerts: list[DashboardAlert]
     recent_events: list[DashboardEvent]

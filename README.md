@@ -2,7 +2,7 @@
 
 **KadaiOS** is a multilingual, voice-first business management mobile application designed for Indian small shopkeepers (Wispr x Scaler Hackathon — Round 2).
 
-> **Prototype Scope (Phase 1):** The foundation includes project scaffolding, onboarding & navigation, 6-language preference persistence, business profile setup + demo mode, a live SQLite-backed business dashboard, and a Dockerized Expo Web evaluation preview. Step 2 establishes the official Round 2 logo and assets. Step 3 adds a reusable design system and a development gallery. Voice ASR, billing POS, full inventory CRUD, and stock rescue engines are scheduled for future phases and clearly marked as in development.
+> **Round 2 prototype.** KadaiOS includes a six-language storefront workspace, a live SQLite dashboard, a product catalogue with batch inventory, billing, and a money ledger. Judges can open any of the three fictional demo shops without creating an account. The Speak interface previews the planned Phase 3 experience.
 
 ---
 
@@ -54,6 +54,13 @@ For the design system, run `npm run web -- --port 3002` from `mobile/` and open 
 
 See [project status](PROJECT_STATUS.md) for verification results and pending physical Android checks.
 
+## Phase 2 core business operations
+
+- **Stock** registers and edits products, tracks expiry and stock movements, and archives products after remaining stock is accounted for. [Products and inventory](docs/PRODUCTS_AND_INVENTORY.md)
+- **Bills** quotes and saves Cash, UPI, or Credit sales, deducts available stock in the same SQLite transaction, and opens a saved receipt. [Billing](docs/BILLING.md)
+- **My Money** records paid expenses and other income, keeps unpaid credit separate from receipts, and links to the filterable transaction history. [Money management](docs/MONEY_MANAGEMENT.md)
+- **Home** refreshes after successful changes and shows sales, received money, expenses, outstanding credit, stock alerts, and recent activity. [Phase 2 test report](docs/PHASE_2_TEST_REPORT.md)
+
 ## Implemented Phase 1 Features
 
 ### Screens & Navigation
@@ -65,7 +72,7 @@ See [project status](PROJECT_STATUS.md) for verification results and pending phy
 - **Settings:** Edit the signed-in business profile and preferences, change language and accessibility options, check the backend, and sign out or exit the demo.
 
 ### Seeded SQLite Database
-On first startup, SQLite seeds three simulated shops in the same neighbourhood. Murugan Stores (Tamil) has 3 packets of Milk, Raja Stores (Hindi) has 30, and Lakshmi Mart (Telugu) has 18. Each shop has 15 common groceries, low-stock examples, stock with and without expiry dates, and sample sales and expenses. An existing database retains previously stored inventory.
+On first startup, SQLite seeds three simulated shops in the same neighbourhood. Murugan Stores starts with Tamil, Raja Stores with Hindi, and Lakshmi Mart with Telugu. Each shop has 15 common groceries, low-stock examples, stock with and without expiry dates, and sample sales and expenses. The three demo shops maintain separate inventories. Changes to a given demo shop persist and are shared within that installation. Use fictional details when testing it.
 
 ### Backend API Endpoints
 - `GET /health` and `GET /api/health`
@@ -114,19 +121,22 @@ npx expo start
 
 ### Physical Android development
 
-The Docker web preview uses same-origin requests through Nginx. Android emulators default to `10.0.2.2:8000`. For a physical Android device, connect the phone and laptop to the same local network. Use `ipconfig` to find the laptop's LAN IPv4 address and substitute it below. Port 8000 must be reachable from the phone. Docker already publishes it. If running FastAPI directly, start it with `uvicorn app.main:app --reload --host 0.0.0.0 --port 8000`.
+The Docker Web preview uses same-origin requests through Nginx. The native default `10.0.2.2:8000` is the Android emulator's host address. For a physical phone, connect both devices to the same Wi-Fi. Run `ipconfig` on the laptop and use the IPv4 address listed under **Wireless LAN adapter Wi-Fi**. Docker publishes FastAPI on port 8000. If running FastAPI directly, start it with `uvicorn app.main:app --reload --host 0.0.0.0 --port 8000`.
 
 ```powershell
+docker compose up --build -d
 cd mobile
-$env:EXPO_PUBLIC_API_URL = 'http://192.168.1.20:8000'
-npx expo start
+$env:EXPO_PUBLIC_API_URL = 'http://<Wi-Fi IPv4>:8000'
+npx.cmd expo start --go --lan --clear
 ```
 
-Use the LAN HTTP address for local development. For a separate local Web preview, run `npx expo start --web --port 3001`. Physical Android rendering, system font scaling, TalkBack, and hardware Back testing are scheduled for Phase 6.
+Replace the example address with your Wi-Fi IPv4 address. You can also put `EXPO_PUBLIC_API_URL` in the Git-ignored `mobile/.env.local`. Stop the previous Expo server before restarting and scan the new QR code. In the phone's browser, open `http://<Wi-Fi IPv4>:8000/api/health` and look for `"status":"ok"`. Then open KadaiOS in Expo Go and tap **Try Demo Shop**. If the direct address is unreachable but the same health path on port 3000 works, use port 3000 for the API URL and restart Metro.
+
+Use the LAN HTTP address for local development. For a separate local Web preview, run `npx expo start --web --port 3001`. The owner verified Phase 1 demo connectivity on physical Android. The [Phase 2 checklist](docs/PHASE_2_TEST_REPORT.md) covers the new workflows. System font scaling, TalkBack, and hardware Back are scheduled for final device testing.
 
 ---
 
-## Known Limitations (Phase 1)
+## Prototype limitations
 - Voice recognition, spoken replies, Tamil regional speech and personalized vocabulary are planned for Phase 3.
-- `Billing`, `Inventory` editing, and `Stock Rescue` are placeholder screens showing their development status.
+- The prototype records UPI manually and tracks unpaid credit. Credit repayment, payment gateways, commercial invoicing, and Stock Rescue are deferred.
 - Mobile-number ownership verification, advanced account recovery, and offline synchronization are deferred.

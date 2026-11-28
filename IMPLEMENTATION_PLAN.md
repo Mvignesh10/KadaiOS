@@ -9,7 +9,14 @@ Phase 1 delivers a runnable end-to-end prototype with:
 - A **Python FastAPI + SQLite** backend with seeded demo data and persistent storage.
 - **Docker Compose** orchestration that launches with `docker compose up` without requiring external AI keys, `.env` configuration, or manual setup.
 
-Features belonging to Phase 2+ (live voice ASR, Tamil slang/Tanglish processing, billing/POS checkout, full inventory editing, expense ledger workflows, predictive stockout, neighbourhood network, expiry rescue, cooperative purchasing, offline sync, and IVR/SMS) are explicitly excluded from implementation and represented only by clear development-status views.
+Phase 2 adds product registration and inventory editing, billing with batch deductions, and the expense and income ledger. Live voice recognition, Tamil slang and Tanglish processing, predictive stockout, neighbourhood networking, expiry rescue, cooperative purchasing, offline sync, and IVR/SMS remain scheduled for later phases.
+
+### Phase 2 delivery
+
+1. Stock forms use the same shop-scoped SQLite batch and stock movement tables as the dashboard. [Products and inventory](docs/PRODUCTS_AND_INVENTORY.md)
+2. Checkout previews authoritative prices and confirms sale, payment method and stock deductions together. [Billing](docs/BILLING.md)
+3. My Money and transaction history use the live sales, other income, expense, and stock records. [Money management](docs/MONEY_MANAGEMENT.md)
+4. Shop ownership and demo sessions protect writes. The migration applies at startup while preserving the volume. The [Phase 2 test report](docs/PHASE_2_TEST_REPORT.md) records the verified workflows and pending physical Android tests.
 
 ---
 
@@ -96,9 +103,9 @@ KadaiOS/
         └── (tabs)/
             ├── _layout.tsx  # Home, Bills, Speak, Stock and More
             ├── index.tsx    # Business dashboard
-            ├── billing.tsx  # Development status screen (Phase 2)
+            ├── billing.tsx  # Bill history and checkout entry
             ├── speak.tsx    # Voice preview (Phase 3)
-            ├── inventory.tsx# Development status screen (Phase 2)
+            ├── inventory.tsx# Product search, stock counts and management
             └── more.tsx     # Shop profile, tools, settings and session actions
 ```
 

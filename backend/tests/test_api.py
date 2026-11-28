@@ -293,8 +293,12 @@ def test_inventory_constraints_and_expired_quantity(client: TestClient) -> None:
             ("UPDATE inventory_batches SET expiry_date = '2026-02-30' WHERE id = ?", (batch_id,)),
             ("UPDATE shop_inventory SET selling_price_paise = 1.5 WHERE shop_id = ?", (shop,)),
             ("UPDATE shop_inventory SET purchase_price_paise = -1 WHERE shop_id = ?", (shop,)),
-            ("INSERT INTO shop_inventory VALUES (?,?,?,?,?,?)", (shop, product, 1, 1, 0, business_stamp(today))),
-            ("INSERT INTO shop_inventory VALUES (?,?,?,?,?,?)", (shop, 9999, 1, 1, 0, business_stamp(today))),
+            ("""INSERT INTO shop_inventory
+                (shop_id, product_id, purchase_price_paise, selling_price_paise, low_stock_threshold_milli, updated_at)
+                VALUES (?,?,?,?,?,?)""", (shop, product, 1, 1, 0, business_stamp(today))),
+            ("""INSERT INTO shop_inventory
+                (shop_id, product_id, purchase_price_paise, selling_price_paise, low_stock_threshold_milli, updated_at)
+                VALUES (?,?,?,?,?,?)""", (shop, 9999, 1, 1, 0, business_stamp(today))),
             ("""INSERT INTO stock_movements (shop_id,product_id,batch_id,occurred_at,kind,quantity_delta_milli)
                 VALUES (?,?,?,?,'purchase',1000)""", (second["id"], product, batch_id, business_stamp(today))),
         )

@@ -28,9 +28,10 @@ export default function LanguageScreen() {
   const localized = languageTextProps(getLanguageOption(selected).locale);
   const fromSettings = from === 'settings';
   const fromDashboard = from === 'dashboard';
-  const updatingLanguage = fromSettings || fromDashboard;
+  const fromWorkspace = fromSettings || fromDashboard;
+  const updatingLanguage = fromWorkspace || from === 'welcome';
 
-  if (!initializing && updatingLanguage && !canEnterWorkspace) return <Redirect href="/" />;
+  if (!initializing && fromWorkspace && !canEnterWorkspace) return <Redirect href="/" />;
 
   function goBack() {
     if (router.canGoBack()) router.back();

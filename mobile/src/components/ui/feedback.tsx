@@ -36,7 +36,7 @@ export function StatusIndicator({ label, tone = 'neutral', announce = false }: {
 
 export function AlertCard({ title, message, tone = 'warning', action, announce = false }: {
   title: string;
-  message: string;
+  message?: string;
   tone?: StatusTone;
   action?: { label: string; onPress: () => void };
   announce?: boolean;
@@ -65,14 +65,14 @@ export function LoadingState({ label = 'Loading…' }: { label?: string }) {
 
 export function EmptyState({ title, message, action }: {
   title: string;
-  message: string;
+  message?: string;
   action?: { label: string; onPress: () => void };
 }) {
   return (
     <View style={ui.card}>
       <Icon name="basket-outline" size={28} />
       <Text role="heading" style={[Typography.card, ui.ink]}>{title}</Text>
-      <Text style={[Typography.body, ui.muted]}>{message}</Text>
+      {message && <Text style={[Typography.body, ui.muted]}>{message}</Text>}
       {action && <SecondaryButton {...action} />}
     </View>
   );
@@ -131,7 +131,7 @@ export function ConfirmationModal({
 }) {
   return (
     <Dialog visible={visible} title={title} onClose={loading ? () => {} : onCancel}>
-      <Text style={[Typography.body, ui.muted]}>{message}</Text>
+      {message && <Text style={[Typography.body, ui.muted]}>{message}</Text>}
       <View style={styles.dialogActions}>
         <PrimaryButton label={confirmLabel} onPress={onConfirm} loading={loading} />
         <SecondaryButton label={cancelLabel} onPress={onCancel} disabled={loading} />

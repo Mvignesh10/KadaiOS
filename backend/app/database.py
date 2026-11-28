@@ -8,6 +8,7 @@ from typing import Iterator
 from app.config import DATABASE_PATH
 from app.inventory_schema import INVENTORY_SCHEMA
 from app.migrations import migrate_inventory
+from app.operations_migration import migrate_operations
 
 
 SCHEMA_SQL = """
@@ -133,3 +134,4 @@ def init_db(db_path: Path | None = None) -> None:
     with get_db(db_path) as conn:
         conn.executescript("BEGIN IMMEDIATE;\n" + SCHEMA_SQL + INVENTORY_SCHEMA)
         migrate_inventory(conn)
+        migrate_operations(conn)

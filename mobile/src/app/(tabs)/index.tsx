@@ -40,9 +40,12 @@ function Overview({ data, language, singleColumn }: {
   const metrics: { label: CopyKey; value: string; icon: IconName; tone: 'success' | 'error' | 'warning' | 'info' | 'purple' | 'peach' }[] = [
     { label: 'dashboard.sales', value: money.format(data.today_sales_paise / 100), icon: 'receipt-outline', tone: 'success' },
     { label: 'dashboard.expenses', value: money.format(data.today_expenses_paise / 100), icon: 'wallet-outline', tone: 'error' },
-    { label: 'dashboard.salesLessExpenses', value: money.format((data.today_sales_paise - data.today_expenses_paise) / 100), icon: 'swap-vertical-outline', tone: 'purple' },
-    { label: 'dashboard.availableProducts', value: number.format(data.available_product_count), icon: 'cube-outline', tone: 'info' },
+    { label: 'ops.receivedToday', value: money.format(data.today_received_paise / 100), icon: 'cash-outline', tone: 'purple' },
+    { label: 'ops.netFlow', value: money.format(data.today_net_flow_paise / 100), icon: 'swap-vertical-outline', tone: 'purple' },
+    { label: 'ops.outstanding', value: money.format(data.outstanding_paise / 100), icon: 'time-outline', tone: 'peach' },
+    { label: 'ops.products', value: number.format(data.product_count), icon: 'cube-outline', tone: 'info' },
     { label: 'dashboard.lowStock', value: number.format(data.low_stock_count), icon: 'warning-outline', tone: 'warning' },
+    { label: 'attention.out', value: number.format(data.out_of_stock_count), icon: 'cube-outline', tone: 'error' },
     { label: 'attention.near', value: number.format(data.near_expiry_count), icon: 'calendar-outline', tone: 'peach' },
   ];
   const tones = { ...Colors, purple: { surface: '#EEE4FF', text: '#533689' }, peach: { surface: '#FFE8DC', text: '#7B3418' } };
@@ -205,6 +208,7 @@ export default function DashboardScreen() {
             <View style={styles.section}>
               <SectionTitle>{t('dashboard.activity')}</SectionTitle>
               <DashboardActivity events={data.recent_events} language={preferredLanguage} demo={data.shop.is_demo} />
+              <SecondaryButton label={t('ops.viewHistory')} icon="time-outline" onPress={() => router.push('/transactions')} />
             </View>
           </View>
         )}

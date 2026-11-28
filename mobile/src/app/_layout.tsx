@@ -59,6 +59,14 @@ function AppNavigator() {
           <Stack.Screen name="settings" />
           <Stack.Screen name="rescue" />
           <Stack.Screen name="tool/[feature]" />
+          <Stack.Screen name="product" />
+          <Stack.Screen name="product-form" />
+          <Stack.Screen name="stock-change" />
+          <Stack.Screen name="bill-create" />
+          <Stack.Screen name="receipt" />
+          <Stack.Screen name="money" />
+          <Stack.Screen name="money-entry" />
+          <Stack.Screen name="transactions" />
         </Stack.Protected>
       </Stack>
     </View>

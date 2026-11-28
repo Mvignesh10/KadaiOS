@@ -2,7 +2,21 @@
 
 ## Round 2 prototype
 
-Phase 1 is complete and ready for Phase 2 development. See the [Phase 1 test report](docs/PHASE_1_TEST_REPORT.md) for the final checks, the open npm build-tooling advisory, and the status of GitHub publication.
+Phase 1 passed its Docker and Web foundation checks. The project owner confirmed **Try Demo Shop** on physical Android, clearing the Phase 2 prerequisite. See the [Phase 1 test report](docs/PHASE_1_TEST_REPORT.md) for the verified results.
+
+## Phase 2 core business operations
+
+| Module | Status |
+| --- | --- |
+| Stock | Product registration, search, editing and archiving, plus batch additions, adjustments with reasons, and stock and expiry alerts. |
+| Billing | Server-quoted bills, atomic batch deductions, duplicate request protection, Cash, recorded UPI, Credit, and receipts. |
+| My Money | Expense and other income entries, received and spent totals, net money flow, and unpaid credit. |
+| History and Home | Shop-scoped transaction history, linked receipts, live dashboard totals and refresh after writes. |
+| Physical Android | Phase 2 workflow checklist pending. Phase 1 verified only the device results below. TalkBack and system font scaling remain scheduled for final testing. |
+
+See the [Phase 2 test report](docs/PHASE_2_TEST_REPORT.md) for automated and Docker results, prototype limitations, and the device checklist.
+
+Phase 2 passed 21 backend integration tests on Windows and in Docker, TypeScript, direct ESLint, six-language catalog checks, and the Docker Web billing and stock workflow. The ₹100 Murugan Stores test sale reduced Milk from three to one and Bread from eight to seven in an isolated database. The receipt and updated records survived a normal Docker restart.
 
 | Phase 1 step | Status |
 | --- | --- |
@@ -15,7 +29,7 @@ Phase 1 is complete and ready for Phase 2 development. See the [Phase 1 test rep
 | 7 · Backend and database foundation | Complete. SQLite has a product catalogue, per-shop stock and batches, sales, expenses, movement history and six-language product aliases. The existing app reads the new shop summary. See the [database guide](docs/DATABASE.md). |
 | 8 · Colourful business dashboard | Complete. Home shows shop-scoped figures, batch alerts and recent activity from SQLite. The demo switcher loads each shop's own data and language. The eight feature tiles and microphone explain the available destinations and planned workflows. See the [dashboard guide](docs/DASHBOARD.md). |
 | 9 · Navigation and application settings | Complete. The five primary tabs are Home, Bills, Speak, Stock and More. More connects the existing tools, Settings, Help and About. Settings supports business edits, six languages, larger text, reduced animations, connection status, sign-out and demo exit. See the [navigation and settings guide](docs/NAVIGATION_AND_SETTINGS.md). |
-| 10 · Docker verification, integration testing and GitHub preparation | Complete. Tested the exact judge command on port 3000, built and started a clean copy, and verified SQLite persistence and browser journeys. The public repository is ready to receive the reviewed source when publication is approved. See the [Phase 1 test report](docs/PHASE_1_TEST_REPORT.md). |
+| 10 · Docker verification, integration testing and GitHub preparation | Complete. Tested the exact judge command on port 3000, built and started a clean copy, and verified SQLite persistence and browser journeys. The Phase 1 foundation is published at `88f58a2`. See the [Phase 1 test report](docs/PHASE_1_TEST_REPORT.md). |
 
 See the [brand guidelines](docs/BRAND_GUIDELINES.md), [design system](docs/DESIGN_SYSTEM.md), and [implementation plan](IMPLEMENTATION_PLAN.md).
 
@@ -44,18 +58,24 @@ See the [brand guidelines](docs/BRAND_GUIDELINES.md), [design system](docs/DESIG
 | Step 9 settings and sessions | Chrome verified profile, category, location, hours and collaboration changes in SQLite, localized settings in all six languages, saved language and accessibility preferences after reload, and recovery after a failed health check. Demo shop switching and exit passed. Registration, incomplete onboarding resume, login, session restoration, and logout passed. The revoked session returned HTTP 401, and anonymous access to a private shop returned HTTP 404. |
 | Step 9 regression checks | The Step 8 dashboard Chrome workflow passed against the new navigation. All 13 backend tests passed locally and in Docker, with one Starlette/AnyIO deprecation warning per run. TypeScript, mobile lint, and the 272-key locale check passed. Docker built and served the web preview on port 3000 without a `.env` file or credentials. |
 | Step 10 final verification | The exact `docker compose up` command brought up the port 3000 preview. The isolated clean copy built without cached layers or local dependencies. Chrome passed the registration and demo journeys, 13 backend tests passed locally and in Docker, and SQLite records and a signed-in session survived container recreation. TypeScript, lint, locale checks and all 20 Expo Doctor checks passed. |
+| Android connectivity follow-up | Rebuilt the Docker preview with the local Android override present. Chrome still used same-origin API requests on port 3000. Read-only SQLite queries matched the proxied dashboard summaries for all three demo shops. The last activity card cleared the navigation bar at 320×600 and 360×800 CSS px, including at 320×600 with Larger text enabled. All 13 Docker backend tests passed. |
 
 Native-speaker review of the UI translations and product aliases is pending for Tamil, Malayalam, Telugu, Kannada, and Hindi.
 Mobile-number ownership verification and advanced account recovery are deferred to the finale.
 
-## Phase 6 testing
+## Physical Android testing
 
-Run these checks on a physical Android device during Phase 6.
+The results below are from the project owner's manual Expo Go test on a physical Android phone on 29 November 2026. The remaining device checks are pending.
 
 | Check | Status |
 | --- | --- |
-| Installed Android app and device compatibility | Pending |
-| Native Android rendering | Pending |
+| Expo Go launch, Welcome, logo and illustration rendering | Pass |
+| Android backend connectivity and demo entry | Pass. Try Demo Shop opened the Murugan Stores dashboard and displayed Connected. |
+| Murugan Stores dashboard, personalized greeting, bottom navigation and voice assistant interface | Pass for rendering |
+| Standalone Android build and device compatibility | Pending |
+| Android narrow layouts, dashboard scrolling and other screens | Pending |
+| Android language switching and persistence | Pending |
+| Android registration, sign-in and sign-out | Pending |
 | Android system font scaling | Pending |
 | TalkBack screen-reader behavior | Pending |
 | Android hardware Back navigation | Pending |

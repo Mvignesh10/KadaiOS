@@ -5,8 +5,8 @@ import type { FeatureKey } from '@/theme/features';
 export const dashboardTools = [
   { feature: 'billing', title: 'tool.bills', description: 'tool.billsDescription', href: '/(tabs)/billing' },
   { feature: 'inventory', title: 'tool.stock', description: 'tool.stockDescription', href: '/(tabs)/inventory' },
-  { feature: 'cashFlow', title: 'tool.money', description: 'tool.moneyDescription' },
-  { feature: 'stockout', title: 'feature.stockWarnings', description: 'tool.warningsDescription' },
+  { feature: 'cashFlow', title: 'tool.money', description: 'tool.moneyDescription', href: '/money' },
+  { feature: 'stockout', title: 'feature.stockWarnings', description: 'tool.warningsDescription', href: '/(tabs)/inventory' },
   { feature: 'neighbourhood', title: 'feature.nearbyShops', description: 'tool.nearbyDescription' },
   { feature: 'expiryRescue', title: 'feature.saveProducts', description: 'tool.rescueDescription', href: '/rescue' },
   { feature: 'bulkPurchasing', title: 'feature.buyTogether', description: 'tool.bulkDescription' },

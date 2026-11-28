@@ -127,11 +127,12 @@ def seed_database(conn: sqlite3.Connection) -> None:
                 (shop, occurred_at),
             ).lastrowid
             for product_name, quantity in items.items():
-                product_id, _, _, price, *_ = catalog[product_name]
+                product_id, unit, _, price, *_ = catalog[product_name]
                 conn.execute(
-                    """INSERT INTO sale_items (sale_id, shop_id, product_id, quantity_milli, unit_price_paise)
-                       VALUES (?, ?, ?, ?, ?)""",
-                    (sale, shop, product_id, quantity, price),
+                    """INSERT INTO sale_items
+                       (sale_id, shop_id, product_id, quantity_milli, unit_price_paise, product_name, unit)
+                       VALUES (?, ?, ?, ?, ?, ?, ?)""",
+                    (sale, shop, product_id, quantity, price, product_name, unit),
                 )
                 conn.execute(
                     """INSERT INTO stock_movements

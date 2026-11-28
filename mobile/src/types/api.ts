@@ -77,6 +77,8 @@ export interface InventoryItem {
   next_expiry_date: string | null;
   is_low_stock: boolean;
   is_near_expiry: boolean;
+  archived_at: string | null;
+  localized_names: Partial<Record<LanguageCode, string>>;
 }
 
 export interface InventoryBatch {
@@ -87,11 +89,12 @@ export interface InventoryBatch {
   purchase_date: string;
   expiry_date: string | null;
   is_expired: boolean;
+  purchase_price_paise: number | null;
 }
 
 export interface Transaction {
   id: number;
-  kind: 'sale' | 'expense';
+  kind: 'sale' | 'expense' | 'income';
   title: string;
   occurred_at: string;
   amount_paise: number;
@@ -122,7 +125,7 @@ export interface DashboardAlert {
 
 export interface DashboardEvent {
   id: number;
-  kind: 'sale' | 'expense' | 'stock_in' | 'stock_out';
+  kind: 'sale' | 'expense' | 'income' | 'stock_in' | 'stock_out';
   occurred_at: string;
   title: string | null;
   amount_paise: number | null;
@@ -141,9 +144,14 @@ export interface DashboardData {
   today_expenses: number;
   today_sales_paise: number;
   today_expenses_paise: number;
+  today_received_paise: number;
+  outstanding_paise: number;
+  today_net_flow_paise: number;
+  today_bill_count: number;
   product_count: number;
   available_product_count: number;
   low_stock_count: number;
+  out_of_stock_count: number;
   near_expiry_count: number;
   low_stock_alerts: Product[];
   recent_activity: ActivityItem[];

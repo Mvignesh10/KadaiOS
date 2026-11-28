@@ -1,5 +1,6 @@
 import * as SecureStore from 'expo-secure-store';
 import { Platform } from 'react-native';
+import type { ShopScope } from '@/types/operations';
 
 import {
   Account,
@@ -200,3 +201,37 @@ export const api = {
       body: JSON.stringify(payload),
     }, true),
 };
+
+const demoSessions = new Map<number, Promise<{ token: string }>>();
+
+function getDemoSession(id: number) {
+  const existing = demoSessions.get(id);
+  if (existing) return existing;
+  const current = requestJson<{ token: string }>('/api/demo/session', {
+    method: 'POST', body: JSON.stringify({ shop_id: id }),
+  }, true).catch((error) => {
+    demoSessions.delete(id);
+    throw error;
+  });
+  demoSessions.set(id, current);
+  return current;
+}
+
+export function businessRead<T>(shop: ShopScope, path: string, filters: Record<string, string> = {}, signal?: AbortSignal) {
+  const params = new URLSearchParams({ shop_id: String(shop.id), ...filters });
+  return requestJson<T>(`/api/${path}?${params}`, { signal }, shop.is_demo);
+}
+
+export async function businessWrite<T>(shop: ShopScope, path: string, body: object, method = 'POST'): Promise<T> {
+  const send = async () => {
+    const headers = shop.is_demo ? { 'X-KadaiOS-Demo-Session': (await getDemoSession(shop.id)).token } : undefined;
+    return requestJson<T>(`/api/${path}?shop_id=${shop.id}`, { method, headers, body: JSON.stringify(body) }, shop.is_demo);
+  };
+  try {
+    return await send();
+  } catch (error) {
+    if (!shop.is_demo || !(error instanceof ApiError) || error.code !== 'DEMO_SESSION_REQUIRED') throw error;
+    demoSessions.delete(shop.id);
+    return send();
+  }
+}

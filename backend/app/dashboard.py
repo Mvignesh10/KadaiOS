@@ -1,10 +1,11 @@
 """Read-only dashboard projections for the business day and recorded transactions."""
 
-from datetime import date, timedelta
+from datetime import date
 import sqlite3
 
 from app.business import shop_response
-from app.business_time import business_stamp, business_today
+from app.business_time import business_today
+from app.commerce import money_summary, transaction_history
 from app.inventory import compatibility_product, list_stock
 from app.schemas import (
     ActivityResponse, DashboardAlert, DashboardEvent, DashboardProduct, DashboardResponse,
@@ -12,20 +13,12 @@ from app.schemas import (
 )
 
 
-def dashboard_products(
-    conn: sqlite3.Connection, shop_id: int, inventory: list[InventoryResponse],
-) -> dict[int, DashboardProduct]:
-    products = {
-        item.product_id: DashboardProduct(id=item.product_id, name=item.name, unit=item.unit, localized_names={})
+def dashboard_products(inventory: list[InventoryResponse]) -> dict[int, DashboardProduct]:
+    return {
+        item.product_id: DashboardProduct(id=item.product_id, name=item.name, unit=item.unit,
+                                         localized_names=item.localized_names)
         for item in inventory
     }
-    for row in conn.execute(
-        """SELECT a.product_id, a.language, a.alias FROM product_aliases a
-           JOIN shop_inventory i ON i.product_id = a.product_id
-           WHERE i.shop_id = ? AND a.shop_id IS NULL ORDER BY a.id""", (shop_id,)
-    ):
-        products[row["product_id"]].localized_names.setdefault(row["language"], row["alias"])
-    return products
 
 
 def stock_alerts(
@@ -55,13 +48,19 @@ def recent_events(
 ) -> list[DashboardEvent]:
     events = [DashboardEvent(**entry.model_dump()) for entry in transactions]
     for row in conn.execute(
-        """SELECT id, product_id, occurred_at, kind, quantity_delta_milli FROM stock_movements
-           WHERE shop_id = ? ORDER BY occurred_at DESC, id DESC LIMIT 8""", (shop_id,)
+        """SELECT m.id, m.product_id, m.occurred_at, m.kind, m.quantity_delta_milli,
+                  COALESCE(i.display_name, p.name) AS name, p.unit
+           FROM stock_movements m JOIN shop_inventory i ON i.shop_id = m.shop_id AND i.product_id = m.product_id
+           JOIN catalog_products p ON p.id = i.product_id
+           WHERE m.shop_id = ? ORDER BY m.occurred_at DESC, m.id DESC LIMIT 8""", (shop_id,)
     ):
         delta = row["quantity_delta_milli"]
+        product = products.get(row["product_id"]) or DashboardProduct(
+            id=row["product_id"], name=row["name"], unit=row["unit"], localized_names={},
+        )
         events.append(DashboardEvent(
             id=row["id"], kind="stock_in" if delta > 0 else "stock_out", occurred_at=row["occurred_at"],
-            product=products[row["product_id"]], quantity_milli=abs(delta), movement=row["kind"],
+            product=product, quantity_milli=abs(delta), movement=row["kind"],
         ))
     events.sort(key=lambda event: event.occurred_at, reverse=True)
     return events[:8]
@@ -70,41 +69,16 @@ def recent_events(
 def dashboard_for(conn: sqlite3.Connection, shop: sqlite3.Row) -> DashboardResponse:
     shop_id = shop["id"]
     today = business_today()
-    start = business_stamp(today)
-    end = business_stamp(today + timedelta(days=1))
     language = shop["preferred_language"]
     if shop["is_demo"]:
         row = conn.execute("SELECT preferred_language FROM demo_shop_preferences WHERE shop_id = ?", (shop_id,)).fetchone()
         if row:
             language = row["preferred_language"]
 
-    sales = conn.execute(
-        """SELECT COALESCE(SUM(i.line_total_paise), 0)
-           FROM sales s JOIN sale_items i ON s.id = i.sale_id AND s.shop_id = i.shop_id
-           WHERE s.shop_id = ? AND s.occurred_at >= ? AND s.occurred_at < ?""", (shop_id, start, end)
-    ).fetchone()[0]
-    expenses = conn.execute(
-        """SELECT COALESCE(SUM(amount_paise), 0) FROM expenses
-           WHERE shop_id = ? AND occurred_at >= ? AND occurred_at < ?""", (shop_id, start, end)
-    ).fetchone()[0]
-    snapshot = conn.execute(
-        "SELECT sales_paise, expenses_paise FROM legacy_daily_totals WHERE shop_id = ? AND metric_date = ?",
-        (shop_id, today.isoformat()),
-    ).fetchone()
-    if snapshot:
-        sales += snapshot["sales_paise"]
-        expenses += snapshot["expenses_paise"]
-
-    entries = conn.execute(
-        """SELECT s.id, 'sale' kind, s.description title, s.occurred_at, SUM(i.line_total_paise) amount_paise
-           FROM sales s JOIN sale_items i ON s.id = i.sale_id AND s.shop_id = i.shop_id
-           WHERE s.shop_id = :shop GROUP BY s.id
-           UNION ALL
-           SELECT e.id, 'expense', e.description, e.occurred_at, e.amount_paise
-           FROM expenses e WHERE e.shop_id = :shop
-           ORDER BY occurred_at DESC, kind, id DESC LIMIT 8""", {"shop": shop_id}
-    )
-    transactions = [TransactionResponse.model_validate(dict(row)) for row in entries]
+    money = money_summary(conn, shop_id, today)
+    sales, expenses = money["sales_paise"], money["spent_paise"]
+    entries = transaction_history(conn, shop_id, financial_only=True)[:8]
+    transactions = [TransactionResponse.model_validate(entry) for entry in entries]
     activities = [
         ActivityResponse.model_validate(dict(row))
         for row in conn.execute(
@@ -115,7 +89,7 @@ def dashboard_for(conn: sqlite3.Connection, shop: sqlite3.Row) -> DashboardRespo
     ]
     activities.extend(
         ActivityResponse(
-            id=-(entry.id * 2 + int(entry.kind == "expense")), shop_id=shop_id, activity_type=entry.kind,
+            id=-(entry.id * 3 + ("sale", "expense", "income").index(entry.kind)), shop_id=shop_id, activity_type=entry.kind,
             title=entry.title, amount=entry.amount_paise / 100, created_at=entry.occurred_at,
         )
         for entry in transactions
@@ -123,14 +97,17 @@ def dashboard_for(conn: sqlite3.Connection, shop: sqlite3.Row) -> DashboardRespo
     activities.sort(key=lambda entry: entry.created_at, reverse=True)
     inventory = list_stock(conn, shop_id, today)
     low_stock = [compatibility_product(item) for item in inventory if item.is_low_stock]
-    products = dashboard_products(conn, shop_id, inventory)
+    products = dashboard_products(inventory)
 
     return DashboardResponse(
         shop=shop_response(shop), shop_name=shop["shop_name"], business_date=today.isoformat(),
         language_code=language, language_name=language_display_name(language),
         today_sales=sales / 100, today_expenses=expenses / 100, today_sales_paise=sales, today_expenses_paise=expenses,
+        today_received_paise=money["received_paise"], outstanding_paise=money["outstanding_paise"],
+        today_net_flow_paise=money["net_flow_paise"], today_bill_count=money["bill_count"],
         product_count=len(inventory), available_product_count=sum(item.available_quantity_milli > 0 for item in inventory),
         low_stock_count=len(low_stock), low_stock_alerts=low_stock,
+        out_of_stock_count=sum(item.available_quantity_milli == 0 for item in inventory),
         near_expiry_count=sum(item.is_near_expiry for item in inventory),
         recent_transactions=transactions, recent_activity=activities[:8],
         alerts=stock_alerts(inventory, products, today),

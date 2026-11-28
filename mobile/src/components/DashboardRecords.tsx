@@ -14,7 +14,7 @@ import { Icon, ui } from './ui/shared';
 const unitKeys: Partial<Record<string, CopyKey>> = {
   kg: 'unit.kg', g: 'unit.g', l: 'unit.l', ml: 'unit.ml', pcs: 'unit.pcs', pack: 'unit.pack',
   pouch: 'unit.pouch', bottle: 'unit.bottle', bag: 'unit.bag', loaf: 'unit.loaf',
-  jar: 'unit.jar', tray: 'unit.tray', block: 'unit.block', cup: 'unit.cup',
+  jar: 'unit.jar', tray: 'unit.tray', block: 'unit.block', cup: 'unit.cup', box: 'ops.box',
 };
 
 export function dashboardCurrency(language: LanguageCode) {
@@ -75,6 +75,7 @@ export function DashboardAlerts({ alerts, language }: { alerts: DashboardAlert[]
 const eventAppearance = {
   sale: { icon: 'receipt-outline', title: 'activity.sale', tone: 'success' },
   expense: { icon: 'wallet-outline', title: 'activity.expense', tone: 'error' },
+  income: { icon: 'cash-outline', title: 'ops.income', tone: 'success' },
   stock_in: { icon: 'add-circle-outline', title: 'activity.stockIn', tone: 'info' },
   stock_out: { icon: 'remove-circle-outline', title: 'activity.stockOut', tone: 'warning' },
 } as const satisfies Record<DashboardEvent['kind'], { icon: IconName; title: CopyKey; tone: keyof Pick<typeof Colors, 'success' | 'error' | 'info' | 'warning'> }>;

@@ -59,21 +59,27 @@ def issue_session(conn: sqlite3.Connection, user_id: int) -> str:
     return token
 
 
-def optional_user_id(request: Request) -> int | None:
+def session_user_id(conn: sqlite3.Connection, request: Request) -> int | None:
     token = session_token(request)
     if token is None:
+        return None
+    row = conn.execute(
+        """SELECT user_id FROM sessions
+           WHERE token_hash = ? AND revoked_at IS NULL AND expires_at > ?""",
+        (token_hash(token), int(time())),
+    ).fetchone()
+    if row is None:
+        raise HTTPException(401, "session_required")
+    return int(row["user_id"])
+
+
+def optional_user_id(request: Request) -> int | None:
+    if session_token(request) is None:
         return None
     if request.method not in {"GET", "HEAD", "OPTIONS"}:
         check_request_origin(request)
     with get_db() as conn:
-        row = conn.execute(
-            """SELECT user_id FROM sessions
-               WHERE token_hash = ? AND revoked_at IS NULL AND expires_at > ?""",
-            (token_hash(token), int(time())),
-        ).fetchone()
-    if row is None:
-        raise HTTPException(401, "session_required")
-    return int(row["user_id"])
+        return session_user_id(conn, request)
 
 
 def require_user_id(request: Request) -> int:
