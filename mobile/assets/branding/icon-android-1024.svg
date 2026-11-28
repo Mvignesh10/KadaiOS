@@ -1,0 +1,55 @@
+<!-- KadaiOS Android App Icon — 1024×1024
+     Full-bleed icon for Google Play Store listing.
+     No padding — fills the entire square, rounded corners applied by the OS. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024" role="img" aria-label="KadaiOS Android app icon">
+  <title>KadaiOS</title>
+
+  <!-- Full-bleed background -->
+  <rect width="1024" height="1024" fill="#115E48"/>
+
+  <!-- Approved storefront mark scaled to a 1024 px launcher canvas. -->
+
+  <!-- Sound waves -->
+  <path d="M 152 360 C 112 440 112 568 152 648" fill="none" stroke="#FFCB47" stroke-width="34" stroke-linecap="round"/>
+  <path d="M 96 304 C 40 432 40 592 96 720" fill="none" stroke="#FFCB47" stroke-width="26" stroke-linecap="round" opacity="0.5"/>
+  <path d="M 872 360 C 912 440 912 568 872 648" fill="none" stroke="#FFCB47" stroke-width="34" stroke-linecap="round"/>
+  <path d="M 928 304 C 984 432 984 592 928 720" fill="none" stroke="#FFCB47" stroke-width="26" stroke-linecap="round" opacity="0.5"/>
+
+  <!-- AI Sparkle (top-right) -->
+  <path d="M 828 104 L 848 160 L 904 180 L 848 200 L 828 256 L 808 200 L 752 180 L 808 160 Z" fill="#FFCB47"/>
+
+  <!-- Building body -->
+  <path d="M 208 432 H 816 V 760 C 816 800 784 832 744 832 H 280 C 240 832 208 800 208 760 Z" fill="#FFF8E9"/>
+
+  <!-- Awning beam -->
+  <rect x="184" y="224" width="656" height="56" rx="28" fill="#FFCB47"/>
+
+  <!-- Awning panels (5 panels) -->
+  <path d="M 184 272 H 318.4 V 400 C 318.4 437.6 291.2 468 258 468 C 220.8 468 184 437.6 184 400 Z" fill="#FF8652"/>
+  <path d="M 318.4 272 H 452.8 V 400 C 452.8 437.6 425.6 468 392.4 468 C 355.2 468 318.4 437.6 318.4 400 Z" fill="#FFF8E9"/>
+  <path d="M 452.8 272 H 571.2 V 400 C 571.2 437.6 544 468 512 468 C 480 468 452.8 437.6 452.8 400 Z" fill="#FFCB47"/>
+  <path d="M 571.2 272 H 705.6 V 400 C 705.6 437.6 678.4 468 645.2 468 C 608 468 571.2 437.6 571.2 400 Z" fill="#FFF8E9"/>
+  <path d="M 705.6 272 H 840 V 400 C 840 437.6 812.8 468 779.6 468 C 742.4 468 705.6 437.6 705.6 400 Z" fill="#FF8652"/>
+
+  <!-- Microphone arch doorway -->
+  <path d="M 332 832 L 332 608 C 332 508 412 432 512 432 C 612 432 692 508 692 608 L 692 832 Z" fill="#115E48"/>
+
+  <!-- Mic capsule -->
+  <rect x="440" y="472" width="144" height="208" rx="72" fill="#FFCB47"/>
+  <!-- Mic grille lines -->
+  <rect x="476" y="524" width="72" height="20" rx="10" fill="#115E48"/>
+  <rect x="476" y="572" width="72" height="20" rx="10" fill="#115E48"/>
+  <rect x="476" y="620" width="72" height="20" rx="10" fill="#115E48"/>
+
+  <!-- Mic cradle arc -->
+  <path d="M 404 608 A 108 108 0 0 0 620 608" fill="none" stroke="#FFF8E9" stroke-width="32" stroke-linecap="round"/>
+
+  <!-- Mic stand pole -->
+  <line x1="512" y1="716" x2="512" y2="788" stroke="#FF8652" stroke-width="36" stroke-linecap="round"/>
+  <!-- Mic stand base -->
+  <line x1="416" y1="792" x2="608" y2="792" stroke="#FF8652" stroke-width="36" stroke-linecap="round"/>
+
+  <!-- Shop windows -->
+  <rect x="248" y="512" width="80" height="80" rx="20" fill="#3979D6" opacity="0.75"/>
+  <rect x="696" y="512" width="80" height="80" rx="20" fill="#3979D6" opacity="0.75"/>
+</svg>

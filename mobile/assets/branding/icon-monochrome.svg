@@ -1,0 +1,33 @@
+<!-- KadaiOS Monochrome Icon — single colour for stamps, embossing, watermarks
+     All detail rendered in a single fill (#115E48 for positive, white for negative). -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="KadaiOS monochrome icon">
+  <title>KadaiOS (monochrome)</title>
+  <!-- Background -->
+  <rect x="8" y="8" width="240" height="240" rx="54" fill="#115E48"/>
+  <!-- Sound waves — white -->
+  <path d="M 38 90 C 28 110 28 142 38 162" fill="none" stroke="white" stroke-width="8.5" stroke-linecap="round"/>
+  <path d="M 24 76 C 10 108 10 148 24 180" fill="none" stroke="white" stroke-width="6.5" stroke-linecap="round" opacity="0.5"/>
+  <path d="M 218 90 C 228 110 228 142 218 162" fill="none" stroke="white" stroke-width="8.5" stroke-linecap="round"/>
+  <path d="M 232 76 C 246 108 246 148 232 180" fill="none" stroke="white" stroke-width="6.5" stroke-linecap="round" opacity="0.5"/>
+  <!-- AI Sparkle -->
+  <path d="M 207 26 L 212 40 L 226 45 L 212 50 L 207 64 L 202 50 L 188 45 L 202 40 Z" fill="white"/>
+  <!-- Building + arch entirely in white -->
+  <path d="M 52 108 H 204 V 190 C 204 200 196 208 186 208 H 70 C 60 208 52 200 52 190 Z" fill="white"/>
+  <rect x="46" y="56" width="164" height="14" rx="7" fill="white"/>
+  <!-- Awning scallops — slightly transparent white for texture -->
+  <path d="M 46 68 H 79.6 V 100 C 79.6 109.4 72.8 117 64 117 C 55.2 117 46 109.4 46 100 Z" fill="white" opacity="0.85"/>
+  <path d="M 79.6 68 H 113.2 V 100 C 113.2 109.4 106.4 117 97.6 117 C 88.8 117 79.6 109.4 79.6 100 Z" fill="white" opacity="0.6"/>
+  <path d="M 113.2 68 H 142.8 V 100 C 142.8 109.4 136 117 128 117 C 120 117 113.2 109.4 113.2 100 Z" fill="white" opacity="0.85"/>
+  <path d="M 142.8 68 H 176.4 V 100 C 176.4 109.4 169.6 117 160.8 117 C 152 117 142.8 109.4 142.8 100 Z" fill="white" opacity="0.6"/>
+  <path d="M 176.4 68 H 210 V 100 C 210 109.4 200.8 117 192 117 C 183.2 117 176.4 109.4 176.4 100 Z" fill="white" opacity="0.85"/>
+  <!-- Mic arch (green cutout from white building) -->
+  <path d="M 83 208 L 83 152 C 83 127 103 108 128 108 C 153 108 173 127 173 152 L 173 208 Z" fill="#115E48"/>
+  <!-- Mic capsule — white -->
+  <rect x="110" y="118" width="36" height="52" rx="18" fill="white"/>
+  <rect x="119" y="131" width="18" height="5" rx="2.5" fill="#115E48"/>
+  <rect x="119" y="143" width="18" height="5" rx="2.5" fill="#115E48"/>
+  <rect x="119" y="155" width="18" height="5" rx="2.5" fill="#115E48"/>
+  <path d="M 101 152 A 27 27 0 0 0 155 152" fill="none" stroke="white" stroke-width="8" stroke-linecap="round"/>
+  <line x1="128" y1="179" x2="128" y2="197" stroke="white" stroke-width="9" stroke-linecap="round"/>
+  <line x1="104" y1="198" x2="152" y2="198" stroke="white" stroke-width="9" stroke-linecap="round"/>
+</svg>

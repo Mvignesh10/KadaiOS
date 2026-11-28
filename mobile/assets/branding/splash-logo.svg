@@ -1,0 +1,44 @@
+<!-- KadaiOS Splash Screen Asset — 200×200 icon on transparent background
+     Expo renders this centred over the splash colour (#115E48).
+     The icon has no background rect so the splash colour shows through. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200" role="img" aria-label="KadaiOS splash icon">
+  <title>KadaiOS Splash</title>
+
+  <!-- Sound waves — turmeric on transparent (splash bg is green) -->
+  <path d="M 22 68 C 15 84 15 112 22 128" fill="none" stroke="#FFCB47" stroke-width="7" stroke-linecap="round"/>
+  <path d="M 178 68 C 185 84 185 112 178 128" fill="none" stroke="#FFCB47" stroke-width="7" stroke-linecap="round"/>
+
+  <!-- AI Sparkle -->
+  <path d="M 162 20 L 165.5 29.5 L 175 33 L 165.5 36.5 L 162 46 L 158.5 36.5 L 149 33 L 158.5 29.5 Z" fill="#FFCB47"/>
+
+  <!-- Building -->
+  <path d="M 40 85 H 160 V 150 C 160 157 154 163 147 163 H 53 C 46 163 40 157 40 150 Z" fill="#FFF8E9"/>
+
+  <!-- Awning beam -->
+  <rect x="36" y="43" width="128" height="11" rx="5.5" fill="#FFCB47"/>
+
+  <!-- Awning panels -->
+  <path d="M 36 53 H 62.4 V 76 C 62.4 83 57.4 89 51.2 89 C 43.8 89 36 83 36 76 Z" fill="#FF8652"/>
+  <path d="M 62.4 53 H 88.8 V 76 C 88.8 83 83.8 89 77.6 89 C 70.2 89 62.4 83 62.4 76 Z" fill="#FFF8E9"/>
+  <path d="M 88.8 53 H 111.2 V 76 C 111.2 83 106.2 89 100 89 C 93.8 89 88.8 83 88.8 76 Z" fill="#FFCB47"/>
+  <path d="M 111.2 53 H 137.6 V 76 C 137.6 83 132.6 89 126.4 89 C 119 89 111.2 83 111.2 76 Z" fill="#FFF8E9"/>
+  <path d="M 137.6 53 H 164 V 76 C 164 83 159 89 152.8 89 C 145.4 89 137.6 83 137.6 76 Z" fill="#FF8652"/>
+
+  <!-- Mic arch -->
+  <path d="M 65 163 L 65 120 C 65 100 81 85 100 85 C 119 85 135 100 135 120 L 135 163 Z" fill="#115E48"/>
+
+  <!-- Mic capsule -->
+  <rect x="86" y="92" width="28" height="40" rx="14" fill="#FFCB47"/>
+  <rect x="93" y="102" width="14" height="4" rx="2" fill="#115E48"/>
+  <rect x="93" y="112" width="14" height="4" rx="2" fill="#115E48"/>
+  <rect x="93" y="122" width="14" height="4" rx="2" fill="#115E48"/>
+
+  <!-- Mic cradle -->
+  <path d="M 79 120 A 21 21 0 0 0 121 120" fill="none" stroke="#FFF8E9" stroke-width="6.5" stroke-linecap="round"/>
+  <line x1="100" y1="140" x2="100" y2="153" stroke="#FF8652" stroke-width="7" stroke-linecap="round"/>
+  <line x1="82" y1="154" x2="118" y2="154" stroke="#FF8652" stroke-width="7" stroke-linecap="round"/>
+
+  <!-- Windows -->
+  <rect x="47" y="99" width="16" height="16" rx="4" fill="#3979D6" opacity="0.75"/>
+  <rect x="137" y="99" width="16" height="16" rx="4" fill="#3979D6" opacity="0.75"/>
+</svg>

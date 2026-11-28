@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" role="img" aria-labelledby="title">
+  <title id="title">KadaiOS concept A — Kirana Mic</title>
+  <rect width="128" height="128" rx="28" fill="#115E48"/>
+  <g id="storefront" fill="#FFF8E9">
+    <path d="M31 51h66v40a7 7 0 0 1-7 7H38a7 7 0 0 1-7-7z"/>
+    <path fill="#115E48" d="M46 98V73a18 18 0 0 1 36 0v25z"/>
+  </g>
+  <g id="scalloped-awning">
+    <path fill="#FFCB47" d="M35 30h58l12 18v5a8 8 0 0 1-16 0 8 8 0 0 1-16 0 9 9 0 0 1-18 0 8 8 0 0 1-16 0 8 8 0 0 1-16 0v-5z"/>
+    <path fill="#FF8652" d="M47 30h11l-3 18v5a8 8 0 0 1-16 0v-5zm23 0h11l8 18v5a8 8 0 0 1-16 0v-5z"/>
+  </g>
+  <g id="microphone" fill="#FFCB47">
+    <rect x="58.5" y="65" width="11" height="18" rx="5.5"/>
+    <path d="M53 78a11 11 0 0 0 22 0m-11 11v7" fill="none" stroke="#FFCB47" stroke-width="4" stroke-linecap="round"/>
+  </g>
+</svg>

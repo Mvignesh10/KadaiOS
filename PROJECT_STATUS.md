@@ -1,0 +1,61 @@
+# KadaiOS project status
+
+## Round 2 prototype
+
+Phase 1 is complete and ready for Phase 2 development. See the [Phase 1 test report](docs/PHASE_1_TEST_REPORT.md) for the final checks, the open npm build-tooling advisory, and the status of GitHub publication.
+
+| Phase 1 step | Status |
+| --- | --- |
+| 1 · Project foundation | Implemented. Docker serves the evaluation app on port 3000 with a seeded FastAPI and SQLite backend. |
+| 2 · Brand identity and logo | Complete. The existing storefront-and-microphone mark is the official Round 2 logo. Editable SVGs, transparent PNGs, launcher and adaptive icons, splash artwork, light and dark variants, and the favicon are available. |
+| 3 · UI/UX design system | Implemented. The reusable components and development gallery use the approved logo. |
+| 4 · Splash screen and welcome experience | Complete. The native splash and Web startup use the approved artwork. The welcome screen uses both taglines, a local shopkeeper illustration, and links to the existing language picker and seeded demo. Returning users go directly to the dashboard. |
+| 5 · Six-language selection and localization | Complete. The picker previews all six languages. Bundled translations cover the prototype screens, and the device saves the selected language offline. See the [localization guide](docs/LOCALIZATION.md). |
+| 6 · Business profile and basic onboarding | Complete. Registration, sign-in, resumable onboarding, editable shop details and preferences, and sign-out work. The seeded demo stays accessible without an account. See the [onboarding guide](docs/ONBOARDING.md). |
+| 7 · Backend and database foundation | Complete. SQLite has a product catalogue, per-shop stock and batches, sales, expenses, movement history and six-language product aliases. The existing app reads the new shop summary. See the [database guide](docs/DATABASE.md). |
+| 8 · Colourful business dashboard | Complete. Home shows shop-scoped figures, batch alerts and recent activity from SQLite. The demo switcher loads each shop's own data and language. The eight feature tiles and microphone explain the available destinations and planned workflows. See the [dashboard guide](docs/DASHBOARD.md). |
+| 9 · Navigation and application settings | Complete. The five primary tabs are Home, Bills, Speak, Stock and More. More connects the existing tools, Settings, Help and About. Settings supports business edits, six languages, larger text, reduced animations, connection status, sign-out and demo exit. See the [navigation and settings guide](docs/NAVIGATION_AND_SETTINGS.md). |
+| 10 · Docker verification, integration testing and GitHub preparation | Complete. Tested the exact judge command on port 3000, built and started a clean copy, and verified SQLite persistence and browser journeys. The public repository is ready to receive the reviewed source when publication is approved. See the [Phase 1 test report](docs/PHASE_1_TEST_REPORT.md). |
+
+See the [brand guidelines](docs/BRAND_GUIDELINES.md), [design system](docs/DESIGN_SYSTEM.md), and [implementation plan](IMPLEMENTATION_PLAN.md).
+
+## Verification
+
+| Check | Result |
+| --- | --- |
+| Mobile TypeScript and lint | `tsc --noEmit` and ESLint for the Step 7 TypeScript changes passed. The locale check passed with 177 matching keys across six languages. |
+| Docker startup | `docker compose up -d --build --wait` completed without a `.env` file or API keys. The Expo Web build passed. The evaluation page and favicon on port 3000 returned HTTP 200. The migrated volume kept all 28 legacy inventory rows and added 45 new rows for 73 across three demo shops. |
+| Backend tests | 11 passed locally and 11 passed inside Docker. They cover SQLite initialization and migration, repeated seeding, foreign keys, per-shop inventory, expiry, low stock, dashboard totals around Kolkata midnight, registration, session security, and private data isolation. Pytest reported one Starlette/AnyIO deprecation warning in each environment. |
+| Splash configuration | Expo SDK 58 config introspection resolved the splash plugin with the local PNG, Market Green background, and 152 dp image width. Chrome rendered the branded Web startup and transitioned automatically to welcome. |
+| Welcome navigation | Chrome verified Get Started to the language picker and its back action, Try Demo Shop to the existing dashboard, browser Back to welcome, demo retry after a simulated connection failure, and returning-user bypass. The demo checks used an isolated SQLite database. |
+| Welcome layout | Chrome passed at 360 and 320 CSS px. Both buttons met the 48 px minimum and remained reachable by scrolling at simulated 200% browser text size. |
+| Localization resources | `npm run check:locales` passed for 129 matching keys in each of six files, with interpolation checks and English fallback tests. TypeScript and lint passed. |
+| Language picker and persistence | Windows Chrome rendered all six scripts, updated the checkmark and Continue label, and passed the 320 CSS px layout at simulated 200% text size. Tamil saved and survived refresh with the shop API blocked. Kannada survived a dashboard refresh and a full Chrome restart. |
+| Localized app flow | An isolated Docker stack verified Welcome → Language → Business Profile, back without saving, seeded demo entry, translated dashboard and tabs, and both language-change controls in Settings. The regular Docker preview stayed available on port 3000 without credentials or a `.env` file. |
+| Account and onboarding | Chrome verified registration with owner name prefill, resume after reload, back navigation with draft preservation, confirmed save, profile and preference editing, sign-in error handling, and guest demo access. Eight category cards met the 48 px minimum at 320 CSS px. Settings and the preference form rendered in all six languages. |
+| Step 6 persistence | A full Chrome reopen after an isolated Docker Compose restart restored the signed-in dashboard, edited shop, hours, language, and collaboration flag. Signing out revoked access, and the guest demo remained available. TypeScript, lint, and the 177-key locale check passed. The standard port 3000 stack started without a `.env` file or API keys. |
+| Step 7 browser integration | Chrome verified demo entry, registration, correct and incorrect sign-in, onboarding and preference editing, and the localized settings in all six languages through the same-origin Docker API. A stalled summary request timed out and retried once. A simulated registration connection failure showed an error and sent one write attempt. |
+| Step 7 persistence | An isolated Docker stop and startup preserved 45 seeded inventory rows, 12 seeded sale and expense records, and an applied one-packet test adjustment without duplication. Reopening Chrome restored the signed-in session, edited profile, hours, language and collaboration preference. Sign-out returned to the guest experience. |
+| Step 8 automated checks | All 13 backend tests passed locally and in Docker, with one Starlette/AnyIO deprecation warning per run. TypeScript and mobile source lint passed. All six locale catalogues passed parity, interpolation and fallback checks at 238 keys. The existing Docker configuration built the web preview, and the dashboard and API responded on port 3000 without a `.env` file or credentials. |
+| Step 8 demo dashboard | Chrome verified all six metrics against SQLite in all three demo shops, each warning type, all four activity types, the six interface languages, saved demo and language selection, and the localized voice message. All eight feature tiles opened their mapped destinations and returned to Home. At 320 CSS px, tested dashboard actions were at least 48 CSS px and headings stayed within the viewport. |
+| Step 8 connection handling | Chrome verified first-load and failed-refresh states, automatic retry of a failed read, explicit retry, and the web Refresh control. The app hid metrics on initial failure and labelled retained same-shop data as stale after a failed refresh. |
+| Step 8 private dashboard | Chrome verified that onboarding opened the owned shop with genuine zero metrics and empty alerts and activity. Anonymous requests for the private summary returned 404. Returning from a profile edit refreshed the dashboard, and the root entry restored the signed-in dashboard directly. |
+| Step 9 navigation | Chrome verified all five tabs, all six More tool destinations, Help and About, browser Back and Forward, and recovery from unauthorized and unknown links. At 320 CSS px with Larger text enabled, all five English tab labels stayed in one row with targets of at least 48 CSS px. |
+| Step 9 settings and sessions | Chrome verified profile, category, location, hours and collaboration changes in SQLite, localized settings in all six languages, saved language and accessibility preferences after reload, and recovery after a failed health check. Demo shop switching and exit passed. Registration, incomplete onboarding resume, login, session restoration, and logout passed. The revoked session returned HTTP 401, and anonymous access to a private shop returned HTTP 404. |
+| Step 9 regression checks | The Step 8 dashboard Chrome workflow passed against the new navigation. All 13 backend tests passed locally and in Docker, with one Starlette/AnyIO deprecation warning per run. TypeScript, mobile lint, and the 272-key locale check passed. Docker built and served the web preview on port 3000 without a `.env` file or credentials. |
+| Step 10 final verification | The exact `docker compose up` command brought up the port 3000 preview. The isolated clean copy built without cached layers or local dependencies. Chrome passed the registration and demo journeys, 13 backend tests passed locally and in Docker, and SQLite records and a signed-in session survived container recreation. TypeScript, lint, locale checks and all 20 Expo Doctor checks passed. |
+
+Native-speaker review of the UI translations and product aliases is pending for Tamil, Malayalam, Telugu, Kannada, and Hindi.
+Mobile-number ownership verification and advanced account recovery are deferred to the finale.
+
+## Phase 6 testing
+
+Run these checks on a physical Android device during Phase 6.
+
+| Check | Status |
+| --- | --- |
+| Installed Android app and device compatibility | Pending |
+| Native Android rendering | Pending |
+| Android system font scaling | Pending |
+| TalkBack screen-reader behavior | Pending |
+| Android hardware Back navigation | Pending |

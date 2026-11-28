@@ -1,0 +1,51 @@
+# KadaiOS Phase 1 test report
+
+Verification completed on 28 November 2026. The implemented foundation passed its startup and integration checks and is ready for Phase 2 development. The Round 2 prototype still needs its core business operations and voice assistant. Physical Android verification remains in Phase 6.
+
+## Test results
+
+| Test | Expected result | Actual result | Status |
+| --- | --- | --- | --- |
+| Judge startup | Run `docker compose up` from the repository root and open port 3000. | Started the stopped services with the exact command. Chrome rendered KadaiOS at `http://localhost:3000`. The favicon and same-origin API returned HTTP 200. | Pass |
+| Clean Docker build and startup | Install dependencies and initialize a fresh database from source without secrets, a `.env` file, or host-side project dependencies. | Built both images with `docker compose build --no-cache` and then started them with `docker compose up --build` in a clean source copy. The copy used the original Compose file and a temporary override for names, an alternate host port, and a disposable volume. `npm ci` and `pip install` ran in the build containers. FastAPI and the Web preview started with three demo shops and 45 inventory rows. | Pass |
+| Existing Docker and SQLite configuration | Preserve the evaluation port, same-origin proxy, and original volume. | The Compose file, Dockerfiles, and Nginx configuration matched their original hashes. The working volume still reported three demo shops and 73 inventory rows including 28 migrated entries. | Pass |
+| Branding, splash and Welcome | Display KadaiOS artwork and taglines, finish startup automatically, and keep development previews out of evaluation navigation. | Checked 16 SVG and 14 PNG files, including 1024-pixel Android exports. Chrome displayed the branded splash, logo, local welcome illustration and both taglines. Opening the development preview routes in the Docker build returned to the app. | Pass |
+| Small Web viewport | Keep key actions reachable at 320 CSS px. | Welcome passed 48 px target and simulated 200% browser text checks. Dashboard headings stayed within the viewport. With the app's Larger text preference on, all five English tabs fit on one row and retained 48 px targets. | Pass |
+| Registration and private onboarding | Welcome → Language → Registration → Shop details → Preferences → Home → Settings. | Chrome completed the journey, resumed incomplete onboarding at preferences, restored the returning session, and displayed genuine zero values and empty activity for a new shop. | Pass |
+| Authentication and ownership | Reject bad credentials and unauthorized access. Revoke sessions on logout or when expired. | Chrome tested incorrect and correct sign-in, protected links, logout, and rejected replay of the revoked test session with HTTP 401. Anonymous private reads returned HTTP 404. Pytest verified Argon2id, hashed session tokens, expiry, origin checks and cross-account isolation. | Pass |
+| Business profile and preferences | Save edits to SQLite and refresh Home. | Chrome saved the profile, location, category, hours and collaboration preference. Home refreshed after a saved edit. | Pass |
+| Localization and accessibility preferences | Render all six languages and remember device options. | Chrome switched through Tamil, English, Malayalam, Telugu, Kannada and Hindi. Language and both device accessibility preferences survived reload. The measured Settings heading increased by 25%. All six locale files passed the 272-key parity, interpolation and fallback check. | Pass |
+| Demo workflow | Enter, switch and exit without credentials. | Chrome entered the Tamil demo, switched through the Hindi and Telugu shops, verified each shop's own inventory and summary, and exited to Welcome. Protected deep links required a new demo or account session. | Pass |
+| Dashboard integrity and feedback | Use SQLite figures and show low stock, out-of-stock, expiry, loading, errors and recovery. | Chrome compared six metrics against API results for each demo shop and rendered all four warning and activity categories using fictional stock fixtures. It verified first-load, retry, same-shop stale data, and recovery. Simulated demo and connection failures displayed localized errors. | Pass |
+| Navigation | Open the five tabs, More, Settings, Help and About and support browser history. | Chrome checked all primary tabs, the shared tool links from Home and More, Back and Forward, and recovery from invalid routes. | Pass |
+| Backend and database regression suite | Verify startup, migrations, validation, scoping, stock, batches and summary totals. | All 13 pytest tests passed locally and all 13 passed in the freshly built container. Coverage includes constraints rejecting negative stock and invalid prices, legacy migration, repeatable seeding, stock movements, alerts and Kolkata-day totals. Both runs emitted one Starlette/AnyIO deprecation warning. | Pass |
+| SQLite restart persistence | Preserve existing rows and suppress duplicate seeds when containers are replaced. | Recreated the isolated containers with the volume intact. Before and after table fingerprints matched. SQLite's integrity and foreign-key checks passed, and each batch reconciled with its stock movements. Both fictional profiles, their preferences, 45 inventory rows, six sales, six expenses and a 1.5 kg stock adjustment persisted. Chrome reopened the saved session with the edited profile and preferences. | Pass |
+| Expo configuration and static checks | Resolve the configured assets and supported SDK packages. | TypeScript, mobile source ESLint, Expo SDK 58 config introspection, and `expo install --check` passed. Expo Doctor passed 20 of 20 checks. | Pass |
+| Repository credential review | Keep real secrets, private records and generated artifacts out of Git and the build context. | Scanned candidate source files and all reachable local history. Reviewed pattern matches as test fixtures, translation labels or form configuration. Found no real secrets or personal records in the reviewed files. Ignore checks confirmed secret variants and local SQLite artifacts are excluded and `.env.example` remains public-safe. | Pass |
+| Dependency advisory check | Resolve the locked npm dependency tree without known security advisories. | `npm audit --omit=dev` reported three moderate entries from one underlying `minimatch` advisory through Expo's fingerprint tooling. No high or critical entries were reported. The lockfile uses 10.2.6. npm proposed an Expo 52 downgrade, so the verified SDK 58 dependency set was kept. [GitHub advisory](https://github.com/advisories/GHSA-g3hv-75wg-m249) | Fail |
+| Public repository visibility | Verify unauthenticated access to the configured GitHub repository. | The GitHub API returned HTTP 200 with public visibility. The published `main` branch contained only the original README at verification time. [Public repository](https://github.com/Mvignesh10/KadaiOS) | Pass |
+| GitHub publication | Publish the verified foundation with owner approval. | The required files and documentation were prepared locally for the Phase 1 commit. Public publication awaits approval. | Pending |
+| Physical Android | Verify an installed app, native rendering, system font scaling, TalkBack and hardware Back on a device. | All device checks are scheduled for Phase 6. The Expo configuration and browser checks are recorded separately. | Pending |
+
+## Findings and fixes
+
+- The Git ignore rules missed some environment variants, credentials and SQLite sidecar files. Builds could also include local configuration under the app projects. Updated the Git and Docker build exclusions and kept the safe environment example available.
+- The original quick start led with the rebuild command, and the example environment file named an obsolete proxy path. Updated the README to lead with the verified judge command and corrected the example to use same-origin `/api` routing.
+- The scoped npm audit found an open advisory in build tooling. The published Web container serves the static Expo export, and the current application interfaces accept no user-supplied build glob patterns. No compatible update appeared in npm's proposed fix. Production authentication hardening, including throttling and verified recovery, remains outside this prototype's scope.
+- The review found unused Expo starter artwork and packages with no direct imports in application source. They were retained with the existing SDK setup and excluded from the original-source count.
+
+## Original application code
+
+**4,621 nonblank source lines** across 65 project files. The count is 3,342 lines of TypeScript and TSX in the mobile application and locale runtime, plus 1,279 lines of Python and embedded SQL in the backend. The count excludes comments and Python docstrings, asset files, translation JSON, development galleries, the unused metric component, generated files, tests, dependency directories and lockfiles.
+
+## Commands run
+
+| Area | Commands |
+| --- | --- |
+| Docker | `docker compose config`, `docker compose stop`, `docker compose up`, `docker compose up --build`, `docker compose build --no-cache`, `docker compose up -d --force-recreate --wait`, `docker compose up -d --build --wait` |
+| Backend and SQLite | `python -m pytest backend/tests -q -p no:cacheprovider` with an isolated temp directory, `docker compose exec -T backend python -m pytest tests -q -p no:cacheprovider`, and an isolated SQLite snapshot with `PRAGMA integrity_check` and `PRAGMA foreign_key_check` |
+| Mobile | `tsc --noEmit`, ESLint with the existing Expo flat configuration, `npm run check:locales`, `expo config --type introspect --json`, `expo install --check`, `npm exec --yes --package expo-doctor -- expo-doctor` |
+| Browser | Headless Chrome via its DevTools protocol against the clean Compose copy and the real port 3000 preview. Browser profiles, fixture scripts and captured screenshots stayed outside the Git candidate files. |
+| Release review | `npm audit --omit=dev --json`, `npm explain minimatch --json`, `git status`, `git diff --check`, `git ls-files`, `git check-ignore`, and an unauthenticated GitHub API request |
+
+The prepared commit message is `feat: complete KadaiOS Phase 1 mobile foundation`.

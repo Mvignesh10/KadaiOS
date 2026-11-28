@@ -1,0 +1,22 @@
+<!-- KadaiOS Web Favicon — 32×32
+     Minimal, high-contrast icon for browser tabs.
+     Uses the core mic-arch shopfront silhouette in just two colours. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32" role="img" aria-label="KadaiOS favicon">
+  <title>KadaiOS</title>
+  <!-- Background -->
+  <rect width="32" height="32" rx="7" fill="#115E48"/>
+  <!-- Awning beam -->
+  <rect x="3" y="7" width="26" height="2.5" rx="1.25" fill="#FFCB47"/>
+  <!-- Awning scallops (simplified 3-panel) -->
+  <ellipse cx="8" cy="12" rx="4.5" ry="4" fill="#FF8652"/>
+  <ellipse cx="16" cy="12" rx="4.5" ry="4" fill="#FFCB47"/>
+  <ellipse cx="24" cy="12" rx="4.5" ry="4" fill="#FF8652"/>
+  <!-- Building -->
+  <rect x="4" y="14" width="24" height="14" rx="2" fill="#FFF8E9"/>
+  <!-- Mic arch -->
+  <path d="M 11 28 L 11 20 C 11 16.5 13.3 14 16 14 C 18.7 14 21 16.5 21 20 L 21 28 Z" fill="#115E48"/>
+  <!-- Mic capsule -->
+  <rect x="13.5" y="15.5" width="5" height="7" rx="2.5" fill="#FFCB47"/>
+  <!-- AI dot -->
+  <circle cx="27" cy="5" r="2.5" fill="#FFCB47"/>
+</svg>

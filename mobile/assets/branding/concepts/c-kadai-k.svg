@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" role="img" aria-labelledby="title">
+  <title id="title">KadaiOS concept C — Kadai K</title>
+  <rect width="128" height="128" rx="28" fill="#115E48"/>
+  <g id="shopfront">
+    <path fill="#FFCB47" d="M36 43h16v51a4 4 0 0 1-4 4h-8a4 4 0 0 1-4-4z"/>
+    <path fill="#FFCB47" d="M34 28h25l9 14v4a7 7 0 0 1-14 0 7.5 7.5 0 0 1-15 0 7 7 0 0 1-14 0v-4z"/>
+    <path fill="#FFF8E9" d="M43 28h7l4 14v4a7.5 7.5 0 0 1-15 0v-4z"/>
+  </g>
+  <path id="lower-k-arm" fill="#FFCB47" d="m53 63 33 25a6 6 0 0 1-4 10h-8a5 5 0 0 1-3-1L47 77z"/>
+  <path id="growth-arrow" fill="#FF8652" d="M74 31h22a4 4 0 0 1 4 4v22a3 3 0 0 1-5 2l-7-7-31 28-11-12 31-28-5-5a2 2 0 0 1 2-4z"/>
+  <path id="voice-arc" d="M99 72q9 7 0 14" fill="none" stroke="#FFF8E9" stroke-width="5" stroke-linecap="round"/>
+</svg>

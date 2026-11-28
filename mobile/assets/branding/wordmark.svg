@@ -1,0 +1,11 @@
+<!-- KadaiOS Wordmark-only Horizontal — no icon, text only
+     Use when space is very constrained (small UI headers, footnotes) -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 68" width="320" height="68" role="img" aria-label="KadaiOS wordmark">
+  <title>KadaiOS wordmark</title>
+  <text x="12" y="52"
+    font-family="'Trebuchet MS', 'Segoe UI', Arial, sans-serif"
+    font-size="56"
+    font-weight="800"
+    letter-spacing="-2"
+    fill="#115E48">Kadai<tspan fill="#FF8652">OS</tspan></text>
+</svg>

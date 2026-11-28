@@ -1,0 +1,49 @@
+<!-- KadaiOS Android Adaptive Icon — Foreground Layer
+     Size: 1024×1024. Safe zone: central 626px circle.
+     Background layer is flat #115E48.
+     All meaningful artwork fits within the safe zone. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024" role="img" aria-label="KadaiOS Android adaptive icon foreground">
+  <title>KadaiOS Adaptive Foreground</title>
+  <g transform="translate(112.64 112.64) scale(0.78)">
+
+  <!-- Transparent bleed (adaptive icon crops the outer ~176px ring) -->
+
+  <!-- Building body — centred and sized to safe zone -->
+  <path d="M 236 492 H 788 V 756 C 788 792 760 820 724 820 H 300 C 264 820 236 792 236 756 Z" fill="#FFF8E9"/>
+
+  <!-- Awning beam -->
+  <rect x="216" y="288" width="592" height="52" rx="26" fill="#FFCB47"/>
+
+  <!-- Awning panels -->
+  <path d="M 216 334 H 335 V 436 C 335 470 310 498 280 498 C 246 498 216 470 216 436 Z" fill="#FF8652"/>
+  <path d="M 335 334 H 454 V 436 C 454 470 429 498 399 498 C 365 498 335 470 335 436 Z" fill="#FFF8E9"/>
+  <path d="M 454 334 H 570 V 436 C 570 470 544 498 512 498 C 480 498 454 470 454 436 Z" fill="#FFCB47"/>
+  <path d="M 570 334 H 689 V 436 C 689 470 664 498 634 498 C 600 498 570 470 570 436 Z" fill="#FFF8E9"/>
+  <path d="M 689 334 H 808 V 436 C 808 470 783 498 753 498 C 719 498 689 470 689 436 Z" fill="#FF8652"/>
+
+  <!-- Microphone arch doorway -->
+  <path d="M 360 820 L 360 624 C 360 528 428 460 512 460 C 596 460 664 528 664 624 L 664 820 Z" fill="#115E48"/>
+
+  <!-- Mic capsule -->
+  <rect x="456" y="492" width="112" height="164" rx="56" fill="#FFCB47"/>
+  <rect x="484" y="532" width="56" height="16" rx="8" fill="#115E48"/>
+  <rect x="484" y="568" width="56" height="16" rx="8" fill="#115E48"/>
+  <rect x="484" y="604" width="56" height="16" rx="8" fill="#115E48"/>
+
+  <!-- Mic cradle -->
+  <path d="M 414 622 A 98 98 0 0 0 610 622" fill="none" stroke="#FFF8E9" stroke-width="28" stroke-linecap="round"/>
+  <line x1="512" y1="692" x2="512" y2="748" stroke="#FF8652" stroke-width="30" stroke-linecap="round"/>
+  <line x1="432" y1="752" x2="592" y2="752" stroke="#FF8652" stroke-width="30" stroke-linecap="round"/>
+
+  <!-- Windows -->
+  <rect x="268" y="556" width="68" height="68" rx="16" fill="#3979D6" opacity="0.8"/>
+  <rect x="688" y="556" width="68" height="68" rx="16" fill="#3979D6" opacity="0.8"/>
+
+  <!-- Sound waves (kept within safe zone) -->
+  <path d="M 192 428 C 164 490 164 548 192 610" fill="none" stroke="#FFCB47" stroke-width="30" stroke-linecap="round"/>
+  <path d="M 832 428 C 860 490 860 548 832 610" fill="none" stroke="#FFCB47" stroke-width="30" stroke-linecap="round"/>
+
+  <!-- AI Sparkle -->
+  <path d="M 788 240 L 804 284 L 848 300 L 804 316 L 788 360 L 772 316 L 728 300 L 772 284 Z" fill="#FFCB47"/>
+  </g>
+</svg>

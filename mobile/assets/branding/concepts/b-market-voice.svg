@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" role="img" aria-labelledby="title">
+  <title id="title">KadaiOS concept B — Market Voice</title>
+  <rect width="128" height="128" rx="28" fill="#FF8652"/>
+  <path id="speech-bubble" fill="#115E48" d="M44 31h40a20 20 0 0 1 20 20v23a20 20 0 0 1-20 20H56l-15 11a3 3 0 0 1-5-2V93a20 20 0 0 1-12-19V51a20 20 0 0 1 20-20z"/>
+  <g id="shop-awning">
+    <path fill="#FFCB47" d="M34 29h60l11 16v5a8 8 0 0 1-16 0 8 8 0 0 1-16 0 9 9 0 0 1-18 0 8 8 0 0 1-16 0 8 8 0 0 1-16 0v-5z"/>
+    <path fill="#FFF8E9" d="M46 29h12l-3 16v5a8 8 0 0 1-16 0v-5zm24 0h12l7 16v5a8 8 0 0 1-16 0v-5z"/>
+  </g>
+  <path id="waveform" d="M44 72v5m10-10v15m10-20v25m10-20v15m10-10v5" fill="none" stroke="#FFF8E9" stroke-width="5" stroke-linecap="round"/>
+</svg>

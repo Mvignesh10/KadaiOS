@@ -1,0 +1,41 @@
+{
+  "expo": {
+    "name": "KadaiOS",
+    "slug": "kadaios",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "icon": "./assets/branding/android-icon-1024.png",
+    "scheme": "kadaios",
+    "userInterfaceStyle": "light",
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#115E48",
+        "foregroundImage": "./assets/branding/android-adaptive-foreground-1024.png",
+        "backgroundImage": "./assets/branding/android-adaptive-background-1024.png",
+        "monochromeImage": "./assets/branding/android-adaptive-monochrome-1024.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "output": "single",
+      "favicon": "./assets/branding/favicon-48.png"
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#115E48",
+          "image": "./assets/branding/splash-logo.png",
+          "imageWidth": 152,
+          "resizeMode": "contain"
+        }
+      ],
+      "expo-secure-store"
+    ],
+    "experiments": {
+      "typedRoutes": true,
+      "reactCompiler": true
+    }
+  }
+}

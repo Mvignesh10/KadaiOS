@@ -1,0 +1,35 @@
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: kadaios-backend
+    ports:
+      - "8000:8000"
+    environment:
+      KADAIOS_DB_PATH: /app/data/kadaios.db
+    volumes:
+      - kadaios_data:/app/data
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 5s
+    restart: unless-stopped
+
+  web:
+    build:
+      context: ./mobile
+      dockerfile: Dockerfile
+    container_name: kadaios-web
+    ports:
+      - "3000:3000"
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  kadaios_data:
+    name: kadaios_sqlite_data
