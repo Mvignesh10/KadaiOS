@@ -1,8 +1,8 @@
 """SQLite database connection management and schema initialization."""
 
 from contextlib import contextmanager
+from contextvars import ContextVar
 from pathlib import Path
-import sqlite3
 from typing import Iterator
 
 from app.config import DATABASE_PATH
@@ -10,7 +10,21 @@ from app.inventory_schema import INVENTORY_SCHEMA
 from app.intelligence_schema import INTELLIGENCE_SCHEMA
 from app.migrations import migrate_inventory
 from app.operations_migration import migrate_operations
+from app.sqlite_driver import sqlite3
 from app.voice_schema import VOICE_SCHEMA
+
+
+_request_database: ContextVar[Path | None] = ContextVar("request_database", default=None)
+
+
+@contextmanager
+def database_scope(db_path: Path) -> Iterator[None]:
+    """Bind a database to this call context, including its async and worker tasks."""
+    token = _request_database.set(db_path)
+    try:
+        yield
+    finally:
+        _request_database.reset(token)
 
 
 SCHEMA_SQL = """
@@ -109,7 +123,7 @@ def ensure_parent_dir(db_path: Path) -> None:
 
 def get_connection(db_path: Path | None = None) -> sqlite3.Connection:
     """Create a configured SQLite connection with row dictionary access."""
-    target_path = db_path or DATABASE_PATH
+    target_path = db_path or _request_database.get() or DATABASE_PATH
     ensure_parent_dir(target_path)
     conn = sqlite3.connect(str(target_path), check_same_thread=False)
     conn.row_factory = sqlite3.Row

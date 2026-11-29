@@ -3,7 +3,6 @@
 from contextlib import contextmanager
 import logging
 import secrets
-import sqlite3
 from time import time
 from typing import Annotated, Literal
 
@@ -23,6 +22,7 @@ from app.shop_operations import (
     add_stock, adjust_stock, archive_product, create_product, inventory_movements, product_details,
     run_once, search_products, update_product,
 )
+from app.sqlite_driver import sqlite3
 
 DEMO_SESSION_SECONDS = 24 * 60 * 60
 logger = logging.getLogger(__name__)

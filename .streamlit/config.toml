@@ -1,0 +1,17 @@
+[theme]
+base = "light"
+primaryColor = "#115E48"
+backgroundColor = "#FFF8E9"
+secondaryBackgroundColor = "#DDF3DD"
+textColor = "#17342C"
+chartCategoricalColors = ["#115E48", "#FFCB47", "#FF8652", "#3979D6", "#8964C8", "#DDF3DD", "#FFE1DC"]
+
+[theme.sidebar]
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#FFF8E9"
+
+[client]
+showErrorDetails = "none"
+
+[browser]
+gatherUsageStats = false

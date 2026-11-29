@@ -1,11 +1,10 @@
 """Account-owned business records on top of the existing shops table."""
 
-import sqlite3
-
 from fastapi import HTTPException
 
 from app.account_schemas import AccountState, AccountUser, BusinessPreferences
 from app.schemas import ShopBase, ShopResponse
+from app.sqlite_driver import sqlite3
 
 
 def shop_response(row: sqlite3.Row) -> ShopResponse:

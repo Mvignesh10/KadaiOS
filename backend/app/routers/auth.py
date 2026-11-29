@@ -1,6 +1,5 @@
 """Password registration and expiring web or native sessions."""
 
-import sqlite3
 from time import time
 
 from argon2.exceptions import InvalidHashError, VerificationError
@@ -13,6 +12,7 @@ from app.security import (
     DUMMY_PASSWORD_HASH, PASSWORDS, SESSION_COOKIE, SESSION_SECONDS, check_request_origin,
     issue_session, require_user_id, session_token, token_hash,
 )
+from app.sqlite_driver import sqlite3
 
 router = APIRouter(prefix="/api/auth", tags=["auth"])
 

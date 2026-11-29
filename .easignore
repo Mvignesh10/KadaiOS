@@ -3,6 +3,9 @@
 # Match directory names without a trailing slash so EAS can skip them before opening them.
 /backend
 /docs
+/streamlit_demo
+/.streamlit
+/.streamlit-venv
 /docker-compose.yml
 /.phase1-qa
 

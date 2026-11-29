@@ -22,6 +22,8 @@ __pycache__/
 *.py[cod]
 *$py.class
 .venv/
+.streamlit-venv/
+.streamlit/secrets.toml
 venv/
 .pytest_cache/
 .coverage

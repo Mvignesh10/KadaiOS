@@ -33,6 +33,10 @@ To stop containers while keeping SQLite data persisted:
 docker compose down
 ```
 
+## Interactive Web Demo
+
+Run the supplementary Streamlit demo locally or deploy it to Streamlit Community Cloud. It uses the same business services with fictional data in a separate database for each visitor. See the [Streamlit deployment guide](docs/STREAMLIT_DEPLOYMENT.md).
+
 ---
 
 ## Phase 1 Progress
