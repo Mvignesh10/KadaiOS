@@ -17,6 +17,7 @@ import { ApiError, businessRead, businessWrite } from '@/services/api';
 import type { IconName } from '@/theme/features';
 import { Colors, Radius, Spacing, Touch } from '@/theme/tokens';
 import { Typography } from '@/theme/typography';
+import type { LanguageCode } from '@/types/api';
 import type { ShopScope } from '@/types/operations';
 
 export const categoryKeys = {
@@ -69,9 +70,10 @@ export function lookup(keys: Record<string, CopyKey>, value: string): CopyKey | 
   return Object.hasOwn(keys, value) ? keys[value] : undefined;
 }
 
-export function useBusinessFormat() {
-  const { preferredLanguage: language } = useApp();
-  const t = useCopy();
+export function useBusinessFormat(override?: LanguageCode) {
+  const { preferredLanguage } = useApp();
+  const language = override ?? preferredLanguage;
+  const t = useCopy(language);
   const locale = getLanguageOption(language).locale;
   const currency = dashboardCurrency(language);
   const number = new Intl.NumberFormat(locale, { maximumFractionDigits: 3 });

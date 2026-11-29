@@ -8,13 +8,17 @@
     "scheme": "kadaios",
     "userInterfaceStyle": "light",
     "android": {
+      "package": "com.kadaios.prototype",
       "adaptiveIcon": {
         "backgroundColor": "#115E48",
         "foregroundImage": "./assets/branding/android-adaptive-foreground-1024.png",
         "backgroundImage": "./assets/branding/android-adaptive-background-1024.png",
         "monochromeImage": "./assets/branding/android-adaptive-monochrome-1024.png"
       },
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "permissions": [
+        "android.permission.RECORD_AUDIO"
+      ]
     },
     "web": {
       "output": "single",
@@ -31,11 +35,28 @@
           "resizeMode": "contain"
         }
       ],
-      "expo-secure-store"
+      "expo-secure-store",
+      [
+        "expo-speech-recognition",
+        {
+          "microphonePermission": "Allow KadaiOS to hear a command when you tap the microphone.",
+          "speechRecognitionPermission": "Allow KadaiOS to turn your shop commands into text."
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
+    },
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "38216ecb-2350-4c0e-a9cc-74d56f5148ec"
+      }
     }
   }
 }

@@ -10,7 +10,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from app.database import get_db, init_db
-from app.routers import auth, business, health, inventory, operations, preferences, products, shops
+from app.routers import auth, business, health, inventory, operations, preferences, products, shops, voice
 from app.security import TRUSTED_ORIGINS
 from app.seed import seed_database
 
@@ -27,7 +27,7 @@ async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
 app = FastAPI(
     title="KadaiOS API",
     description="Phase 1 backend for KadaiOS — multilingual, voice-first business assistant for Indian small shopkeepers.",
-    version="0.2.0",
+    version="0.3.0",
     lifespan=lifespan,
 )
 
@@ -62,4 +62,5 @@ app.include_router(shops.router)
 app.include_router(products.router)
 app.include_router(inventory.router)
 app.include_router(operations.router)
+app.include_router(voice.router)
 app.include_router(preferences.router)

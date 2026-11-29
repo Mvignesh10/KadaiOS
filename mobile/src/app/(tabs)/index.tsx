@@ -6,7 +6,6 @@ import { Text } from '@/components/ui/text';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { DashboardActivity, DashboardAlerts, dashboardCurrency } from '@/components/DashboardRecords';
-import { VoicePreviewModal } from '@/components/VoicePreviewModal';
 import { IconButton, SecondaryButton } from '@/components/ui/buttons';
 import { FeatureCard } from '@/components/ui/cards';
 import { Dialog, ErrorState, LoadingState, StatusIndicator } from '@/components/ui/feedback';
@@ -82,7 +81,7 @@ export default function DashboardScreen() {
   const number = new Intl.NumberFormat(language.locale);
   const money = dashboardCurrency(preferredLanguage);
   const compact = Math.min(width, Platform.OS === 'web' ? 460 : width) / fontScale < 305;
-  const [dialog, setDialog] = useState<'voice' | 'alerts' | 'shops'>();
+  const [dialog, setDialog] = useState<'alerts' | 'shops'>();
   const [switching, setSwitching] = useState<number>();
   const [switchFailed, setSwitchFailed] = useState(false);
   const refresh = () => void refreshDashboard();
@@ -175,8 +174,8 @@ export default function DashboardScreen() {
                   <SectionTitle>{t('voice.title')}</SectionTitle>
                   <Text style={[Typography.body, ui.muted]}>{t('dashboard.voiceInstruction')}</Text>
                 </View>
-                <VoiceButton diameter={92} label={t('nav.speak')} accessibilityHint={t('voice.preview')}
-                  onPress={() => setDialog('voice')} />
+                <VoiceButton diameter={92} label={t('nav.speak')} accessibilityHint={t('assist.commandHint')}
+                  onPress={() => router.navigate('/(tabs)/speak')} />
               </View>
               <View style={styles.commands}>
                 <Text style={[Typography.caption, styles.commandLabel]}>{t('dashboard.voiceExamples')}</Text>
@@ -214,7 +213,6 @@ export default function DashboardScreen() {
         )}
       </ScrollView>
 
-      <VoicePreviewModal visible={dialog === 'voice'} languageCode={preferredLanguage} onClose={closeDialog} />
       <Dialog visible={dialog === 'alerts'} title={t('attention.title')} locale={language.locale} onClose={closeDialog}>
         <SecondaryButton label={t('common.close')} onPress={closeDialog} />
         <DashboardAlerts alerts={alerts} language={preferredLanguage} />

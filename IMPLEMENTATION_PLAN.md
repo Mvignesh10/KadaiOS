@@ -1,4 +1,4 @@
-# KadaiOS — Phase 1 Implementation Plan
+# KadaiOS implementation plan
 
 ## 1. Objective & Scope
 
@@ -9,7 +9,7 @@ Phase 1 delivers a runnable end-to-end prototype with:
 - A **Python FastAPI + SQLite** backend with seeded demo data and persistent storage.
 - **Docker Compose** orchestration that launches with `docker compose up` without requiring external AI keys, `.env` configuration, or manual setup.
 
-Phase 2 adds product registration and inventory editing, billing with batch deductions, and the expense and income ledger. Live voice recognition, Tamil slang and Tanglish processing, predictive stockout, neighbourhood networking, expiry rescue, cooperative purchasing, offline sync, and IVR/SMS remain scheduled for later phases.
+Phase 2 adds product registration and inventory editing, billing with batch deductions, and the expense and income ledger. Phase 3 connects those services to a multilingual assistant with platform speech input and output. Predictive stockout, neighbourhood networking, expiry rescue, cooperative purchasing, offline sync, and IVR/SMS remain scheduled for later phases.
 
 ### Phase 2 delivery
 
@@ -17,6 +17,13 @@ Phase 2 adds product registration and inventory editing, billing with batch dedu
 2. Checkout previews authoritative prices and confirms sale, payment method and stock deductions together. [Billing](docs/BILLING.md)
 3. My Money and transaction history use the live sales, other income, expense, and stock records. [Money management](docs/MONEY_MANAGEMENT.md)
 4. Shop ownership and demo sessions protect writes. The migration applies at startup while preserving the volume. The [Phase 2 test report](docs/PHASE_2_TEST_REPORT.md) records the verified workflows and pending physical Android tests.
+
+### Phase 3 delivery
+
+1. Platform speech adapters and the command field feed the same deterministic parser. [Voice architecture](docs/VOICE_ARCHITECTURE.md)
+2. Six text locales, Tamil and Tanglish vocabulary, and product aliases support contextual queries, corrections, and clarifications. [Supported commands](docs/MULTILINGUAL_COMMANDS.md)
+3. An authorized review protects writes through the Phase 2 services. The [Phase 3 test report](docs/PHASE_3_TEST_REPORT.md) records the verified and pending speech paths.
+4. Final verification passed the isolated ₹60 billing flow, forced rollback and retry, and all 132 multilingual text cases. Bill drafts now ask for each missing quantity before review. Verify a usable microphone transcript and complete physical Android acceptance before starting Phase 4.
 
 ---
 
@@ -104,7 +111,7 @@ KadaiOS/
             ├── _layout.tsx  # Home, Bills, Speak, Stock and More
             ├── index.tsx    # Business dashboard
             ├── billing.tsx  # Bill history and checkout entry
-            ├── speak.tsx    # Voice preview (Phase 3)
+            ├── speak.tsx    # Multilingual shop assistant
             ├── inventory.tsx# Product search, stock counts and management
             └── more.tsx     # Shop profile, tools, settings and session actions
 ```

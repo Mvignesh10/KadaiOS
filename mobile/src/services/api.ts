@@ -222,7 +222,7 @@ export function businessRead<T>(shop: ShopScope, path: string, filters: Record<s
   return requestJson<T>(`/api/${path}?${params}`, { signal }, shop.is_demo);
 }
 
-export async function businessWrite<T>(shop: ShopScope, path: string, body: object, method = 'POST'): Promise<T> {
+export async function businessWrite<T>(shop: ShopScope, path: string, body?: object, method = 'POST'): Promise<T> {
   const send = async () => {
     const headers = shop.is_demo ? { 'X-KadaiOS-Demo-Session': (await getDemoSession(shop.id)).token } : undefined;
     return requestJson<T>(`/api/${path}?shop_id=${shop.id}`, { method, headers, body: JSON.stringify(body) }, shop.is_demo);

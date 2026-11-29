@@ -2,7 +2,7 @@
 
 **KadaiOS** is a multilingual, voice-first business management mobile application designed for Indian small shopkeepers (Wispr x Scaler Hackathon — Round 2).
 
-> **Round 2 prototype.** KadaiOS includes a six-language storefront workspace, a live SQLite dashboard, a product catalogue with batch inventory, billing, and a money ledger. Judges can open any of the three fictional demo shops without creating an account. The Speak interface previews the planned Phase 3 experience.
+> **Round 2 prototype.** KadaiOS includes a six-language shop assistant, a live SQLite dashboard, batch inventory, billing, and a money ledger. Judges can open any of the three fictional demo shops without an account or AI credentials.
 
 ---
 
@@ -61,13 +61,19 @@ See [project status](PROJECT_STATUS.md) for verification results and pending phy
 - **My Money** records paid expenses and other income, keeps unpaid credit separate from receipts, and links to the filterable transaction history. [Money management](docs/MONEY_MANAGEMENT.md)
 - **Home** refreshes after successful changes and shows sales, received money, expenses, outstanding credit, stock alerts, and recent activity. [Phase 2 test report](docs/PHASE_2_TEST_REPORT.md)
 
+## Phase 3 shop assistant
+
+Open **Speak** from Home or the bottom navigation. Type a command, use the keyboard's dictation, or start the microphone where a supported speech service is available. Try “How much rice is left?” or “Rendu milk packet bill podu.” The assistant asks for missing details, displays the quoted bill, and saves it only after a separate confirmation. [Multilingual commands](docs/MULTILINGUAL_COMMANDS.md)
+
+Expo Go supports typing and keyboard dictation. In-app Android recognition requires a development build with the native speech module and an available device recognizer. Synthesized replies use browser or device voices. The typed flow is verified, and live microphone transcription and Phase 3 physical Android testing remain open. [Speech setup and Android commands](docs/VOICE_ARCHITECTURE.md) · [Phase 3 test report](docs/PHASE_3_TEST_REPORT.md)
+
 ## Implemented Phase 1 Features
 
 ### Screens & Navigation
 - **Welcome Screen:** Introduces KadaiOS with a **Try Demo Shop** fast-path bypassing registration.
 - **Language Selection:** Supports **Tamil, English, Malayalam, Telugu, Kannada, and Hindi**. The choice is saved on the device and can be changed in Settings.
 - **Business Profile Setup:** After account creation or sign-in, collect shop details and set optional business preferences. Judges can open a seeded demo shop directly from Welcome.
-- **Main Business Dashboard (`Home` tab):** Shows today's sales and expenses, products in stock, stock and expiry warnings, and recent activity from SQLite. The microphone explains the planned Phase 3 voice features. Demo shop switching loads each shop's own data.
+- **Main Business Dashboard (`Home` tab):** Shows today's sales and expenses, products in stock, stock and expiry warnings, and recent activity from SQLite. The microphone opens the assistant. Demo shop switching loads each shop's own data.
 - **Bottom Navigation:** `Home`, `Bills`, `Speak`, `Stock`, and `More`. More includes the additional tools, Settings, Help, and About.
 - **Settings:** Edit the signed-in business profile and preferences, change language and accessibility options, check the backend, and sign out or exit the demo.
 
@@ -137,6 +143,6 @@ Use the LAN HTTP address for local development. For a separate local Web preview
 ---
 
 ## Prototype limitations
-- Voice recognition, spoken replies, Tamil regional speech and personalized vocabulary are planned for Phase 3.
+- Microphone recognition and spoken replies depend on the browser or device speech service. The Tamil packs cover documented shop vocabulary. Accent and dialect coverage need further device testing.
 - The prototype records UPI manually and tracks unpaid credit. Credit repayment, payment gateways, commercial invoicing, and Stock Rescue are deferred.
 - Mobile-number ownership verification, advanced account recovery, and offline synchronization are deferred.

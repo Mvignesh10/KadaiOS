@@ -1,0 +1,14 @@
+[
+  {"group":"ta","locale":"ta-IN","text":"பில் போடுங்க நாலு பாக்கெட் பால்","intent":"CREATE_BILL","product":"Milk","quantity":"4"},
+  {"group":"ta","locale":"ta-IN","text":"தேயிலைத் தூள் ஸ்டாக் இருக்கா?","intent":"CHECK_STOCK","product":"Tea powder"},
+  {"group":"ta","locale":"ta-IN","text":"ஆறு கிலோ அரிசி சரக்கு சேருங்க","intent":"ADD_STOCK","product":"Rice","quantity":"6"},
+  {"group":"tanglish","locale":"ta-IN","text":"Bill pannu rendu biscuit packet","intent":"CREATE_BILL","product":"Biscuits","quantity":"2"},
+  {"group":"tanglish","locale":"ta-IN","text":"Uppu embuttu irukku?","intent":"CHECK_STOCK","product":"Salt"},
+  {"group":"en","locale":"en-IN","text":"Change quantity to three","intent":"UPDATE_BILL_QUANTITY","quantity":"3"},
+  {"group":"en","locale":"en-IN","text":"Remove bread","intent":"REMOVE_BILL_ITEM","product":"Bread"},
+  {"group":"en","locale":"en-IN","text":"Don't confirm the bill","intent":"CANCEL_ACTION"},
+  {"group":"ml","locale":"ml-IN","text":"വൈദ്യുതി നൂറ്റമ്പത് രൂപ ചെലവായി","intent":"RECORD_EXPENSE","quantity":"150"},
+  {"group":"te","locale":"te-IN","text":"లావాదేవీ చరిత్ర చూపించు","intent":"GET_TRANSACTION_HISTORY"},
+  {"group":"kn","locale":"kn-IN","text":"ಅವಧಿ ಮುಗಿಯುವ ಉತ್ಪನ್ನಗಳು","intent":"GET_NEAR_EXPIRY"},
+  {"group":"hi","locale":"hi-IN","text":"आधा किलो चावल स्टॉक जोड़ें","intent":"ADD_STOCK","product":"Rice","quantity":"0.5"}
+]

@@ -1,0 +1,70 @@
+# EAS reads this file from the repository root in place of both .gitignore files.
+# Only the mobile app is needed for the Android cloud build.
+# Match directory names without a trailing slash so EAS can skip them before opening them.
+/backend
+/docs
+/docker-compose.yml
+/.phase1-qa
+
+# Environment files and local credentials
+.env
+.env.*
+.envrc
+.npmrc
+.netrc
+.pypirc
+credentials.json
+secrets.json
+id_rsa
+id_ed25519
+*.pem
+*.key
+*.jks
+*.keystore
+*.p8
+*.p12
+*.pfx
+*.mobileprovision
+
+# Local runtime data and test output
+__pycache__
+*.py[cod]
+*$py.class
+.venv
+venv
+.pytest_cache
+.coverage
+coverage
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+*.sqlite3
+*.sqlite3-shm
+*.sqlite3-wal
+
+# Expo and generated build files
+node_modules
+.expo
+/mobile/dist
+/mobile/web-build
+/mobile/expo-env.d.ts
+/mobile/android
+/mobile/ios
+/mobile/example
+.kotlin
+*.orig.*
+*.tsbuildinfo
+.metro-health-check*
+npm-debug.*
+yarn-debug.*
+yarn-error.*
+
+# Editor and OS files
+.DS_Store
+Thumbs.db
+.vscode
+.idea
+.claude

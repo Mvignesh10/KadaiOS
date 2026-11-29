@@ -6,7 +6,7 @@ import sqlite3
 from fastapi import HTTPException
 
 from app.business_time import business_stamp, business_today
-from app.operation_schemas import BillConfirmation, BillDraft, ExpenseEntry, IncomeEntry
+from app.operation_schemas import BillConfirmation, BillDraft, BillItem, ExpenseEntry, IncomeEntry
 from app.shop_operations import batches, deduct, digest, now, physical_quantity, product_row, validate_quantity
 
 
@@ -14,12 +14,10 @@ def bill_number(sale_id: int) -> str:
     return f"KOS-{sale_id:06d}"
 
 
-def preview_bill(conn: sqlite3.Connection, shop: int, draft: BillDraft) -> dict:
-    if draft.customer_name and draft.payment_method != "credit":
-        raise HTTPException(422, "INVALID_INPUT")
+def quote_bill_items(conn: sqlite3.Connection, shop: int, items: list[BillItem]) -> dict:
     products = set()
     lines = []
-    for item in draft.items:
+    for item in items:
         product = item.product_id
         if product in products:
             raise HTTPException(422, "AMBIGUOUS_PRODUCT")
@@ -40,8 +38,15 @@ def preview_bill(conn: sqlite3.Connection, shop: int, draft: BillDraft) -> dict:
     total = sum(line["line_total_paise"] for line in lines)
     if not 0 < total <= 9_007_199_254_740_991:
         raise HTTPException(422, "INVALID_AMOUNT")
-    contents = {"items": lines, "payment_method": draft.payment_method, "customer_name": draft.customer_name}
-    return {**contents, "quote": digest({"shop": shop, **contents}), "total_paise": total}
+    return {"items": lines, "total_paise": total}
+
+
+def preview_bill(conn: sqlite3.Connection, shop: int, draft: BillDraft) -> dict:
+    if draft.customer_name and draft.payment_method != "credit":
+        raise HTTPException(422, "INVALID_INPUT")
+    pricing = quote_bill_items(conn, shop, draft.items)
+    contents = {"items": pricing["items"], "payment_method": draft.payment_method, "customer_name": draft.customer_name}
+    return {**contents, "quote": digest({"shop": shop, **contents}), "total_paise": pricing["total_paise"]}
 
 
 def confirm_bill(conn: sqlite3.Connection, shop: int, payload: BillConfirmation) -> dict:
