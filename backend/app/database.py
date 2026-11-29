@@ -131,9 +131,13 @@ def get_db(db_path: Path | None = None) -> Iterator[sqlite3.Connection]:
         conn.close()
 
 
-def init_db(db_path: Path | None = None) -> None:
+def init_db(db_path: Path | None = None, *, public_demo: bool = False) -> None:
     """Apply the schema and convert legacy inventory in one transaction."""
     with get_db(db_path) as conn:
         conn.executescript("BEGIN IMMEDIATE;\n" + SCHEMA_SQL + INVENTORY_SCHEMA + VOICE_SCHEMA + INTELLIGENCE_SCHEMA)
+        if public_demo and conn.execute(
+            "SELECT EXISTS(SELECT 1 FROM users) OR EXISTS(SELECT 1 FROM shops WHERE is_demo IS NOT 1)"
+        ).fetchone()[0]:
+            raise RuntimeError("Public demo mode requires a demo-only SQLite volume")
         migrate_inventory(conn)
         migrate_operations(conn)

@@ -1,5 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
+import { Platform } from 'react-native';
 
 import { getLanguageOption } from '@/constants/languages';
 import { i18n } from '@/locales';
@@ -17,6 +18,7 @@ interface AppContextValue {
   error: boolean;
   health: HealthStatus | null;
   checkingHealth: boolean;
+  publicDemo: boolean;
   demoShops: Shop[];
   preferredLanguage: LanguageCode;
   dashboard: DashboardData | null;
@@ -24,7 +26,7 @@ interface AppContextValue {
   demoShopId: number | null;
   activeShop: Shop | null;
   canEnterWorkspace: boolean;
-  refreshHealth: () => Promise<void>;
+  refreshHealth: () => Promise<HealthStatus | null>;
   refreshDashboard: () => Promise<void>;
   selectLanguage: (language: LanguageCode) => Promise<void>;
   enterDemoShop: (shopId?: number) => Promise<void>;
@@ -43,6 +45,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [error, setError] = useState(false);
   const [health, setHealth] = useState<HealthStatus | null>(null);
   const [checkingHealth, setCheckingHealth] = useState(true);
+  const [publicDemo, setPublicDemo] = useState(false);
   const [demoShops, setDemoShops] = useState<Shop[]>([]);
   const [preferredLanguage, setPreferredLanguage] = useState<LanguageCode>('en');
   const [account, setAccount] = useState<Account | null>(null);
@@ -58,14 +61,16 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     setPreferredLanguage(language);
   }, []);
 
-  const refreshHealth = useCallback(async () => {
+  const refreshHealth = useCallback(async (signal?: AbortSignal) => {
     const request = ++healthRequest.current;
     setCheckingHealth(true);
-    const status = await api.getHealth().catch(() => null);
-    if (request === healthRequest.current) {
+    const status = await api.getHealth(signal).catch(() => null);
+    if (request === healthRequest.current && !signal?.aborted) {
       setHealth(status?.status === 'ok' && status.database === 'connected' ? status : null);
+      if (status?.status === 'ok') setPublicDemo(status.public_demo === true);
       setCheckingHealth(false);
     }
+    return status;
   }, []);
 
   const loadDashboard = useCallback(async (id: number, demo: boolean) => {
@@ -100,14 +105,18 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       if (!mounted) return;
       await applyLanguage(getLanguageOption(stored[STORAGE_LANG_KEY]).code);
       const timeout = setTimeout(() => sessionProbe.abort(), 5000);
-      const session = await api.me(sessionProbe.signal).catch((cause) => {
+      const sessionProbeResult = api.me(sessionProbe.signal).catch((cause) => {
         if (cause instanceof ApiError && cause.status === 401) {
           void api.clearNativeSession().catch(() => {});
         }
         return null;
-      }).finally(() => clearTimeout(timeout));
+      });
+      const [session, status] = await Promise.all([
+        sessionProbeResult,
+        Platform.OS === 'web' ? refreshHealth(sessionProbe.signal) : null,
+      ]).finally(() => clearTimeout(timeout));
       if (!mounted) return;
-      if (session) {
+      if (session && !status?.public_demo) {
         setAccount(session);
         if (!stored[STORAGE_LANG_KEY] && session.profile) {
           await applyLanguage(session.preferences?.preferred_language ?? session.profile.preferred_language);
@@ -130,7 +139,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     }
     void start();
     return () => { mounted = false; sessionProbe.abort(); };
-  }, [applyLanguage, loadDashboard]);
+  }, [applyLanguage, loadDashboard, refreshHealth]);
 
   const activeShopId = account?.profile?.id ?? demoShopId;
   const inDemo = !account;
@@ -256,7 +265,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   return (
     <AppContext.Provider value={{
-      initializing, loadingDashboard, error, health, checkingHealth, demoShops, preferredLanguage, dashboard, account, demoShopId,
+      initializing, loadingDashboard, error, health, checkingHealth, publicDemo, demoShops, preferredLanguage, dashboard, account, demoShopId,
       activeShop, canEnterWorkspace, refreshHealth, refreshDashboard, selectLanguage, enterDemoShop, authenticate,
       saveProfile, savePreferences, logout, exitDemo,
     }}>

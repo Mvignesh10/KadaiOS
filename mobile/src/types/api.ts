@@ -7,6 +7,7 @@ export interface HealthStatus {
   database: string;
   shops_count: number;
   products_count: number;
+  public_demo?: boolean;
 }
 
 export interface Shop {

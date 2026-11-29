@@ -28,6 +28,7 @@ export default function CreateBillScreen() {
 
 function CreateBill({ shop }: { shop: ShopScope }) {
   const router = useRouter();
+  const { publicDemo } = useApp();
   const { t, money, number, unit, name } = useBusinessFormat();
   const mutation = useBusinessMutation(shop);
   const [query, setQuery] = useState('');
@@ -75,7 +76,7 @@ function CreateBill({ shop }: { shop: ShopScope }) {
       items.push({ product_id: item.product_id, quantity_milli: qty });
     }
     if (!items.length) return setError('ops.errInput');
-    void preview({ items, payment_method: payment, customer_name: payment === 'credit' ? customer.trim() || null : null });
+    void preview({ items, payment_method: payment, customer_name: payment === 'credit' && !publicDemo ? customer.trim() || null : null });
   };
 
   return (
@@ -137,7 +138,7 @@ function CreateBill({ shop }: { shop: ShopScope }) {
         })}
         {!!cart.length && <BusinessCard tone="success"><BusinessLine label={t('ops.estimatedTotal')} value={money(estimate)} /></BusinessCard>}
         <BusinessSelect label={t('ops.payment')} keys={payKeys} value={payment} onChange={setPayment} disabled={previewing} />
-        {payment === 'credit' && <TextInput label={t('ops.customerOptional')} value={customer} onChangeText={setCustomer}
+        {payment === 'credit' && !publicDemo && <TextInput label={t('ops.customerOptional')} value={customer} onChangeText={setCustomer}
           maxLength={100} editable={!previewing} />}
         {payment === 'upi' && <BusinessLine label={t('ops.upiNote')} value="" />}
         {(error || mutation.error) && <BusinessFeedback error={error ?? mutation.error} />}

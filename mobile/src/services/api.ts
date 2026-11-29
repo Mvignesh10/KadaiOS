@@ -146,7 +146,7 @@ async function authenticate(path: 'register' | 'login', payload: Credentials & {
 }
 
 export const api = {
-  getHealth: () => requestJson<HealthStatus>('/health', undefined, true),
+  getHealth: (signal?: AbortSignal) => requestJson<HealthStatus>('/health', { signal }, true),
   listShops: () => requestJson<Shop[]>('/api/shops', undefined, true),
   me: (signal?: AbortSignal) => requestJson<Account>('/api/auth/me', { signal }),
   register: (payload: Credentials & { owner_name: string }) => authenticate('register', payload),

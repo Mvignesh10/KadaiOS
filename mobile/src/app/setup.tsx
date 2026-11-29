@@ -252,12 +252,13 @@ function BusinessForm({ account, edit, onBack }: { account: Account; edit?: 'pro
 
 export default function SetupScreen() {
   const router = useRouter();
-  const { account, initializing, canEnterWorkspace } = useApp();
+  const { account, initializing, canEnterWorkspace, publicDemo } = useApp();
   const { mode, edit } = useLocalSearchParams<{ mode?: string; edit?: string }>();
   const t = useCopy();
   const back = () => router.canGoBack() ? router.back() : router.replace(edit && canEnterWorkspace ? '/settings' : '/welcome');
 
   if (initializing) return <OnboardingPage step={1} title={t('common.loading')}>{null}</OnboardingPage>;
+  if (publicDemo) return <Redirect href="/welcome" />;
   if (!account && edit) return <Redirect href="/setup?mode=login" />;
   if (!account) return <AccountForm key={mode ?? 'register'} login={mode === 'login'} onBack={back} />;
   const editStage = account.preferences && (edit === 'profile' || edit === 'preferences') ? edit : undefined;

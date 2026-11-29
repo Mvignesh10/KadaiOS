@@ -11,9 +11,10 @@ ENV EXPO_PUBLIC_SAME_ORIGIN=true \
     EXPO_NO_TELEMETRY=1
 RUN npx expo export --platform web
 
-FROM nginx:1.27-alpine
+FROM nginx:1.30.8-alpine
 
-COPY nginx.conf /etc/nginx/conf.d/default.conf
+COPY nginx.conf.template /etc/nginx/kadaios.conf.template
+COPY --chmod=755 nginx-startup.sh /docker-entrypoint.d/25-kadaios-config.sh
 COPY --from=builder /app/dist /usr/share/nginx/html
 
 EXPOSE 3000

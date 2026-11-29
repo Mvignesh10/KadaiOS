@@ -8,6 +8,7 @@ DEFAULT_DATA_DIR = BASE_DIR / "data"
 DATABASE_PATH = Path(
     os.getenv("KADAIOS_DB_PATH", str(DEFAULT_DATA_DIR / "kadaios.db"))
 )
+PUBLIC_DEMO = os.getenv("KADAIOS_PUBLIC_DEMO", "0") == "1"
 
 ALLOWED_LANGUAGES = {
     "ta": "Tamil",
@@ -24,8 +25,10 @@ CORS_ORIGINS = [
     origin.strip()
     for origin in os.getenv(
         "KADAIOS_CORS_ORIGINS",
-        ",".join(f"http://{host}:{port}" for host in ("localhost", "127.0.0.1")
-                 for port in (3000, 3001, 3002, 8081, 19006)),
+        "" if PUBLIC_DEMO else ",".join(
+            f"http://{host}:{port}" for host in ("localhost", "127.0.0.1")
+            for port in (3000, 3001, 3002, 8081, 19006)
+        ),
     ).split(",")
     if origin.strip()
 ]

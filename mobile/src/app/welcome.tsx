@@ -25,7 +25,7 @@ const benefits = [
 
 export default function WelcomeScreen() {
   const router = useRouter();
-  const { account, initializing, enterDemoShop, preferredLanguage } = useApp();
+  const { account, initializing, enterDemoShop, preferredLanguage, publicDemo } = useApp();
   const t = useCopy();
   const language = getLanguageOption(preferredLanguage);
   const secondLanguage = getLanguageOption(preferredLanguage === 'ta' ? 'en' : 'ta');
@@ -100,7 +100,9 @@ export default function WelcomeScreen() {
 
         <View style={styles.actions}>
           {demoFailed && <AlertCard title={t('error.demoTitle')} message={t('error.demo')} tone="error" announce />}
-          {account ? (
+          {publicDemo ? (
+            <PrimaryButton label={t('welcome.tryDemo')} icon="play-circle-outline" disabled={initializing} loading={enteringDemo} onPress={() => void openDemo()} />
+          ) : account ? (
             <PrimaryButton
               label={t(account.preferences ? 'onboard.open' : 'onboard.resume')}
               icon="arrow-forward"

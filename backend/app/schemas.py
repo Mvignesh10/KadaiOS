@@ -15,6 +15,7 @@ class HealthResponse(BaseModel):
     database: str
     shops_count: int
     products_count: int
+    public_demo: bool = False
 
 
 class ShopBase(BaseModel):

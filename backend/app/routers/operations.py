@@ -152,12 +152,16 @@ def correct_stock(payload: StockAdjustment, request: Request, shop_id: ShopId):
 
 @router.post("/sales/preview")
 def quote_sale(payload: BillDraft, request: Request, shop_id: ShopId):
+    if request.app.state.public_demo:
+        payload = payload.model_copy(update={"customer_name": None})
     with shop_connection(request, shop_id, protected=True) as conn:
         return preview_bill(conn, shop_id, payload)
 
 
 @router.post("/sales/confirm", status_code=201)
 def complete_sale(payload: BillConfirmation, request: Request, shop_id: ShopId):
+    if request.app.state.public_demo:
+        payload = payload.model_copy(update={"customer_name": None})
     with shop_connection(request, shop_id, write=True) as conn:
         return run_once(conn, shop_id, "confirm_bill", payload, lambda: confirm_bill(conn, shop_id, payload))
 

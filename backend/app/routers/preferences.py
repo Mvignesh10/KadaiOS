@@ -1,6 +1,6 @@
 """Application preferences endpoints (language & active shop)."""
 
-from fastapi import APIRouter, HTTPException, status
+from fastapi import APIRouter, HTTPException, Request, status
 
 from app.database import get_db
 from app.schemas import PreferencesResponse, PreferencesUpdate, language_display_name
@@ -49,8 +49,10 @@ def get_preferences() -> PreferencesResponse:
 
 
 @router.put("/preferences", response_model=PreferencesResponse)
-def update_preferences(payload: PreferencesUpdate) -> PreferencesResponse:
+def update_preferences(payload: PreferencesUpdate, request: Request) -> PreferencesResponse:
     """Update stored language preference, active shop, or onboarding status."""
+    if request.app.state.public_demo:
+        raise HTTPException(404, "Not Found")
     with get_db() as conn:
         current = conn.execute("SELECT * FROM preferences WHERE id = 1").fetchone()
         if not current:
