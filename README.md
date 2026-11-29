@@ -1,160 +1,258 @@
 # KadaiOS
 
-**KadaiOS** is a multilingual, voice-first business management mobile application designed for Indian small shopkeepers (Wispr x Scaler Hackathon — Round 2).
+**Your shop. Your voice.** · உங்க கடை. உங்க குரல்.
 
-> **Round 2 prototype.** KadaiOS includes a six-language shop assistant, a live SQLite dashboard, batch inventory, billing, and a money ledger. Phase 4 adds stockout estimates, expiry warnings, and Smart Tips based on recorded shop activity. Judges can open any of the three fictional demo shops without an account or AI credentials.
+A multilingual, voice-first Android business management prototype for India's neighbourhood retailers and small rural businesses. Built for the Wispr × Scaler Hackathon, Round 2.
 
----
+## 1. Quick start — for judges
 
-## Tech Stack
-
-- **Mobile & Web Preview:** React Native, Expo (`SDK 58`), TypeScript, Expo Router
-- **Backend API:** Python 3.12, FastAPI, Pydantic
-- **Database:** SQLite (persisted via Docker named volume `kadaios_sqlite_data`)
-- **Containerization:** Docker & Docker Compose (Expo Web preview served on port `3000`)
-
----
-
-## Docker quick start
-
-From the repository root, run the following command with Docker Compose. Docker installs the app dependencies and initializes SQLite on first startup. The preview needs no API keys, `.env` file, host-side Node.js or Python, or Android emulator.
+**Prerequisites:** Git, Docker Desktop (running), or Docker Engine with Compose v2, an internet connection for the initial dependency downloads, and free local ports 3000 and 8000.
 
 ```bash
+git clone https://github.com/Mvignesh10/KadaiOS.git
+cd KadaiOS
 docker compose up
 ```
 
-Open [http://localhost:3000](http://localhost:3000) and choose **Try Demo Shop**. Use **Switch demo shop** on Home or **Settings** to try the other two shops, and **Exit Demo** to return to Welcome. **Get Started** opens language selection and account setup.
+Open **http://localhost:3000** and choose **Try Demo Shop → Murugan Stores**. The Docker evaluation interface is the Expo Web build of the mobile application, served by Nginx. SQLite initializes fictional demo data automatically. No API keys, `.env` file, Android emulator, or host-side Python/Node installation are required for this startup path.
 
-FastAPI health and interactive docs are available at [localhost:8000/health](http://localhost:8000/health) and [localhost:8000/docs](http://localhost:8000/docs). Use `docker compose up --build` when rebuilding after source changes.
+| Resource | Location |
+|---|---|
+| Evaluation application | http://localhost:3000 |
+| Backend health | http://localhost:8000/health |
+| API documentation | http://localhost:8000/docs |
+| Optional interactive web demo | [kadaios.streamlit.app](https://kadaios.streamlit.app/) |
+| Android demo video | Uploaded to YouTube; insert the actual video URL before submission. |
 
-To stop containers while keeping SQLite data persisted:
+<!-- TODO: Replace the video status above with the public/unlisted YouTube URL. -->
 
-```bash
-docker compose down
+To rebuild after a code change, run `docker compose up --build`. To stop the local stack and retain its database, run `docker compose down`. Do not use `down -v` unless you intend to delete the database volume. The existing Compose configuration uses fixed resource names; inspect port and volume conflicts before attempting isolated runs on the same machine.
+
+## 2. Problem and solution
+
+Small retailers often track sales, stock and expenses manually. Typing product names, switching between business tools and interpreting analytics can be difficult for shopkeepers who prefer a local language. Missed stock shortages and approaching expiry dates also create avoidable business losses.
+
+KadaiOS combines billing, inventory, money tracking and actionable business insights in one mobile workspace. Its multilingual command assistant lets users review business information and prepare transactions using familiar language. Speech input is provided by compatible devices or browsers, while typed commands remain available when speech recognition fails. The backend validates and confirms business changes rather than allowing an AI model to write arbitrary transactions.
+
+**Initial audience:** neighbourhood grocery stores and kirana retailers. Other small business types are part of the longer-term vision; the Round 2 demonstration uses fictional grocery catalogues, not complete tea-shop or food-production workflows.
+
+## 3. Round 2 implementation scope
+
+| Phase | Implemented prototype scope |
+|---|---|
+| 1 — Foundation | Android-first Expo application, six-language UI, onboarding, local account and shop profile, SQLite, dashboard, demo shops and navigation. |
+| 2 — Core business operations | Product catalogue, batch stock, sales and receipts, Cash/UPI/Credit bookkeeping, stock adjustments, income, expenses and history. |
+| 3 — Multilingual assistant | Deterministic text intent parsing, selected colloquial Tamil and Tanglish expressions, product aliases, number/unit handling, contextual drafts, explicit confirmations and speech adapters. |
+| 4 — Intelligent business engines | Sales-based stockout estimates, restocking suggestions, batch expiry alerts, cost exposure, business analytics and prioritized recommendations. |
+| Streamlit live demo | Separate browser interface reusing the FastAPI routes and existing calculation services, with temporary visitor-specific demo data. |
+| 6 — Final verification | Release testing and submission checks. See the verification baseline and pending checks below. |
+
+Phase 5 is intentionally deferred. No real payment processing, production retailer network, or comprehensive offline synchronization is claimed.
+
+## 4. Languages and example workflow
+
+Tamil, English, Malayalam, Telugu, Kannada and Hindi are supported by the interface and representative text-command patterns. Tanglish and selected Tamil colloquialisms are supported in the parser. Full regional accent coverage is not claimed.
+
+Try these commands in **Speak**, using the matching language:
+
+- `ரெண்டு பால் பாக்கெட், ஒரு பிரெட் பில் போடு.` — prepare a bill draft.
+- `Bread வேண்டாம்.` — remove bread from the draft.
+- `Cash.` — select payment method.
+- `சரி, பில் போடு.` — confirm the reviewed sale.
+- `பால் எப்போ தீரும்?` — request a stockout estimate.
+- `என்ன சரக்கு வாங்கணும்?` — request restocking suggestions.
+
+Check the saved receipt, remaining inventory, dashboard and stock warnings after confirmation. Prices and available stock are read from the actual demo database. The assistant must not save a draft without explicit confirmation. Use fictional data only.
+
+## 5. Architecture and technology stack
+
+| Layer | Technology |
+|---|---|
+| Primary client | React Native, Expo, Expo Router, TypeScript |
+| Docker web preview | Expo Web static build, Nginx |
+| Backend | Python 3.12, FastAPI, Pydantic |
+| Storage | SQLite, persistent Docker volume `kadaios_sqlite_data` |
+| Speech input | Android device recognition via `expo-speech-recognition` development build (documented), browser Web Speech recognition |
+| Speech output | Device/browser speech synthesis adapters; actual locale availability depends on installed voices |
+| Intelligence | Custom multilingual rules, statistical sales forecasts, deterministic recommendations |
+| Optional live demo | Streamlit, HTTPX ASGI transport, temporary SQLite per visitor |
+| Packaging | Docker Compose; GitHub |
+
+The application is a **modular monolith with separate client and backend layers**, not a distributed microservices system. The Streamlit UI is supplementary and shares backend logic, not a replacement for the mobile app.
+
+```mermaid
+flowchart TD
+    A[Android / Expo client] -->|REST over local network| B[FastAPI backend]
+    W[Browser / Expo Web] -->|HTTP port 3000| N[Nginx]
+    N -->|Internal API port 8000| B
+    B --> V[Multilingual intent and conversation]
+    B --> C[Commerce and inventory services]
+    B --> I[Stockout, expiry and business intelligence]
+    V --> C
+    V --> I
+    C --> D[(Persistent SQLite)]
+    I --> D
+    S[Browser / Streamlit HTTPS] --> T[Streamlit UI]
+    T -->|In-process HTTPX ASGI| P[FastAPI public-demo routes and shared logic]
+    P --> Q[(Temporary SQLite per visitor)]
+    A -.-> R[Device speech services]
+    W -.-> U[Browser speech services]
+    S -.-> U
 ```
 
-## Interactive Web Demo
+The cloud demo and the local Docker database are independent. Cloud visitor data is temporary and may disappear on reload, reconnection or host restart. The public demo is for sample data only.
 
-Run the supplementary Streamlit demo locally or deploy it to Streamlit Community Cloud. It uses the same business services with fictional data in a separate database for each visitor. See the [Streamlit deployment guide](docs/STREAMLIT_DEPLOYMENT.md).
+### North–south and east–west (NEWS) traffic
 
----
+| Direction | Actual path | Purpose |
+|---|---|---|
+| North–south | Android client ↔ FastAPI; browser ↔ Nginx; browser ↔ Streamlit over HTTPS | User input, API responses and display updates |
+| North–south, external provider | Device/browser ↔ speech provider, where the selected provider uses a network | Optional transcription and speech synthesis |
+| East–west | Nginx ↔ FastAPI within the Compose network (`backend:8000`) | Proxy API and health requests |
+| In-process calls / storage I/O | FastAPI routes ↔ domain services ↔ SQLite; Streamlit ↔ FastAPI via HTTPX ASGI transport | Business logic and persistence, not separate network microservices |
 
-## Phase 1 Progress
+No measured traffic volumes, load-balancer throughput, service mesh or separate east–west service fleet are claimed. These labels describe the traffic paths in the current architecture.
 
-- **Step 1 · Project foundation** is implemented. The screens and endpoints are listed below.
-- **Step 2 · Brand identity and logo** is complete. The official Round 2 logo and exports are listed in the [brand guidelines](docs/BRAND_GUIDELINES.md).
-- **Step 3 · UI/UX design system** adds 18 reusable components, voice states, feature colours and icons, typography, and a development-only [component gallery](docs/DESIGN_SYSTEM.md).
-- **Step 4 · Splash and welcome** adds the branded startup and welcome experience.
-- **Step 5 · Localization** adds a six-language picker, offline language preferences, and translated app screens. See the [localization guide](docs/LOCALIZATION.md).
-- **Step 6 · Account and shop onboarding** adds local sign-in, an owned shop profile, and saved preferences. See the [onboarding guide](docs/ONBOARDING.md).
-- **Step 7 · Backend and database foundation** adds a product catalogue, shop inventory, batches, and read-only sales and expense summaries. See the [database guide](docs/DATABASE.md).
-- **Step 8 · Business dashboard** adds the localized Home workspace with live shop figures, stock and expiry alerts, recent activity, and a three-shop demo switcher. See the [dashboard guide](docs/DASHBOARD.md).
-- **Step 9 · Navigation and settings** connects Home, Bills, Speak, Stock, and More. Settings includes business details, language, device accessibility preferences, live connection status, and session controls. See the [navigation and settings guide](docs/NAVIGATION_AND_SETTINGS.md).
-- **Step 10 · Integration and release preparation** completes Phase 1. The [Phase 1 test report](docs/PHASE_1_TEST_REPORT.md) records the Docker, browser, backend, and repository checks.
+### Coupling — qualitative assessment: medium overall
 
-To open the temporary brand screen, run `npm run web -- --port 3001` from `mobile/` and visit [localhost:3001/brand-preview](http://localhost:3001/brand-preview). The development server uses a separate port so the Docker evaluation preview can keep port `3000`.
+The UI and backend communicate through defined REST contracts. Billing, inventory, voice and intelligence reuse domain logic to keep results consistent. Billing and stock deductions deliberately have stronger transactional coupling: changing only one would risk incorrect records. The shared backend process and database schema also introduce dependencies between modules. The optional speech adapters are more loosely coupled because text input remains usable without them.
 
-For the design system, run `npm run web -- --port 3002` from `mobile/` and open [localhost:3002/design-system](http://localhost:3002/design-system).
+This medium overall classification is an architectural assessment, not a numerical measurement or a guarantee that every subsystem is independently deployable. The Streamlit adapter is coupled to the existing backend API and schema; changes to shared contracts should be regression-tested in both interfaces.
 
-See [project status](PROJECT_STATUS.md) for verification results and pending physical Android checks.
+### Blast radius and failure containment
 
-## Phase 2 core business operations
+| Failure | Expected impact | Implemented or documented containment |
+|---|---|---|
+| Speech provider unavailable | Microphone or spoken responses unavailable | Typed commands, keyboard dictation where available, text responses |
+| Nginx / web frontend unavailable | Docker browser evaluation unavailable | Backend is a separate container; native access may remain possible if API is healthy |
+| FastAPI backend unavailable | Core local reads and writes unavailable | Health checks; report failed requests rather than claiming success |
+| SQLite failure or lock contention | Multiple business modules within that database may be affected | Transactions, validation, duplicate-event safeguards; no high-availability database failover |
+| Invalid sale or failure during stock deduction | A single attempted transaction | Atomic rollback and idempotent confirmation behavior tested |
+| Streamlit visitor resets demo | That visitor's temporary records | Visitor-scoped databases and session state |
+| Streamlit hosting outage | Public browser demo unavailable | Independent Android/Docker evaluation path |
 
-- **Stock** registers and edits products, tracks expiry and stock movements, and archives products after remaining stock is accounted for. [Products and inventory](docs/PRODUCTS_AND_INVENTORY.md)
-- **Bills** quotes and saves Cash, UPI, or Credit sales, deducts available stock in the same SQLite transaction, and opens a saved receipt. [Billing](docs/BILLING.md)
-- **My Money** records paid expenses and other income, keeps unpaid credit separate from receipts, and links to the filterable transaction history. [Money management](docs/MONEY_MANAGEMENT.md)
-- **Home** refreshes after successful changes and shows sales, received money, expenses, outstanding credit, stock alerts, and recent activity. [Phase 2 test report](docs/PHASE_2_TEST_REPORT.md)
+Blast radius is limited for optional speech and individual demo sessions, but shared backend/storage failures have a larger impact. Overall containment is moderate for a prototype; distributed failover has not been implemented.
 
-## Phase 3 shop assistant
+### Bottlenecks and scaling boundaries
 
-Open **Speak** from Home or the bottom navigation. Type a command, use the keyboard's dictation, or start the microphone where a supported speech service is available. Try “How much rice is left?” or “Rendu milk packet bill podu.” The assistant asks for missing details, displays the quoted bill, and saves it only after a separate confirmation. [Multilingual commands](docs/MULTILINGUAL_COMMANDS.md)
+These are **potential bottlenecks identified from the architecture**, not measured saturation points:
 
-Expo Go supports typing and keyboard dictation. In-app Android recognition requires a development build with the native speech module and an available device recognizer. Synthesized replies use browser or device voices. The typed flow is verified, and live microphone transcription and Phase 3 physical Android testing remain open. [Speech setup and Android commands](docs/VOICE_ARCHITECTURE.md) · [Phase 3 test report](docs/PHASE_3_TEST_REPORT.md)
+| Potential bottleneck | Reason | Prototype handling / future validation |
+|---|---|---|
+| Speech transcription | Browser/device language support, network and recognition accuracy vary | Text fallback; test with real audio and regional speakers |
+| SQLite writes | Concurrent writes share a single database writer | Atomic operations; benchmark concurrency before scaling |
+| Analytics queries | Repeated aggregations can become expensive as sales history grows | Reuse backend calculations; profile queries with larger datasets before adding indexes/caching as needed |
+| Shared FastAPI process | Business workloads share process resources | Health checks and regression tests; measure request latency and resource use before horizontal scaling |
+| Streamlit hosting | Free compute limits, cold starts and reruns | Keep demo lightweight; no production uptime promise |
 
-## Phase 4 intelligent business engines
+## 6. Intelligent business engines
 
-- **Stock Warnings** estimates when saleable stock may run out and how much to buy. Set delivery, safety buffer, and coverage days for the shop. [Predictive stockout](docs/PREDICTIVE_STOCKOUT.md)
-- **Save Products** shows approaching and expired batches, known purchase cost at risk, and a link to review stock removal. [Expiry rescue](docs/EXPIRY_RESCUE.md)
-- **Smart Tips** shows actual sales and expense trends, product performance, money flow, and recommendations. Home and Notifications show current priorities. [Business intelligence](docs/BUSINESS_INTELLIGENCE.md)
+### Predictive stockout
 
-In a fresh Murugan Stores demo, ask “பால் எப்போ தீரும்?” or “When will milk run out?” in the matching assistant language. The forecast starts at about 1.5 days from 3 saleable packets and 2 recorded sales per completed day. Confirm a fictional bill, then check the updated forecast. New demo databases include 14 completed days of sales. Previous demo data is retained. [Phase 4 test report](docs/PHASE_4_TEST_REPORT.md)
+Estimate daily demand from completed sales over observed days, including valid zero-sale days. Divide saleable inventory by positive average daily sales to estimate coverage. Reorder estimates use configured supplier lead time and buffer assumptions. Missing or insufficient history must not be turned into a fabricated prediction. Expired stock is excluded. Recommendations are planning estimates, not actual supplier orders.
 
-## Implemented Phase 1 Features
+### Expiry rescue
 
-### Screens & Navigation
-- **Welcome Screen:** Introduces KadaiOS with a **Try Demo Shop** fast-path bypassing registration.
-- **Language Selection:** Supports **Tamil, English, Malayalam, Telugu, Kannada, and Hindi**. The choice is saved on the device and can be changed in Settings.
-- **Business Profile Setup:** After account creation or sign-in, collect shop details and set optional business preferences. Judges can open a seeded demo shop directly from Welcome.
-- **Main Business Dashboard (`Home` tab):** Shows today's sales and expenses, products in stock, stock and expiry warnings, and recent activity from SQLite. The microphone opens the assistant. Demo shop switching loads each shop's own data.
-- **Bottom Navigation:** `Home`, `Bills`, `Speak`, `Stock`, and `More`. More includes the additional tools, Settings, Help, and About.
-- **Settings:** Edit the signed-in business profile and preferences, change language and accessibility options, check the backend, and sign out or exit the demo.
+Identify upcoming expiry and expired batches, calculate known purchase-cost exposure from remaining quantity and recorded unit cost, and recommend safe action. Expired stock is not eligible for billing. Cost exposure is not the same as realized loss; missing cost data remains unknown.
 
-### Seeded SQLite Database
-On first startup, SQLite seeds three simulated shops in the same neighbourhood. Murugan Stores starts with Tamil, Raja Stores with Hindi, and Lakshmi Mart with Telugu. Each shop has 15 common groceries, low-stock examples, stock with and without expiry dates, and sample sales and expenses. The three demo shops maintain separate inventories. Changes to a given demo shop persist and are shared within that installation. Use fictional details when testing it.
+### Business intelligence
 
-### Backend API Endpoints
-- `GET /health` and `GET /api/health`
-- `GET /api/shops`, `GET /api/shops/{shop_id}`, `POST /api/shops`
-- `GET /api/dashboard/summary`, `GET /api/dashboard`, `GET /api/shops/{shop_id}/dashboard`
-- `GET /api/products`, `GET /api/shops/{shop_id}/products`
-- `GET /api/inventory`, `GET /api/inventory/batches`
-- `GET /api/business/profile`, `GET /api/business/preferences` (signed-in owner)
-- `GET /api/preferences`, `PUT /api/preferences`
+Analyze completed sales, comparable weekly periods, product performance, expense categories and net money flow. Distinguish sales from received money and unpaid credit. Do not label sales minus expenses as profit. The assistant and dashboard use the same underlying analytics as the intelligence screens.
 
-## Project folders
+## 7. Third-party dependencies, cost and fallback
 
-| Location | Contents |
-| --- | --- |
-| `mobile/src/` | Expo Router screens, shared components, app state, and the API client |
-| `mobile/locales/`, `mobile/assets/` | Six language catalogues, branding, and illustrations |
-| `backend/app/`, `backend/tests/` | FastAPI routes, SQLite schema and seed, and API integration tests |
-| `docs/` | Product foundation, developer guides, and verification results |
-| `docker-compose.yml` | Backend, Web preview, and persistent SQLite volume |
+No mandatory OpenAI, Google Cloud or Sarvam AI API key is required for documented prototype startup, commerce, text parsing or intelligence. There is no external LLM or trained forecasting model required by these workflows. Device/browser speech services may use a provider's network and are not guaranteed to function offline.
 
----
+| Dependency | Risk or cost | Fallback / boundary |
+|---|---|---|
+| Device and browser speech services | Availability, language coverage, network or provider changes | Typed commands and text output; keyboard dictation when available |
+| Expo / React Native, FastAPI / Pydantic | Dependency compatibility | Versioned dependency files and regression tests |
+| SQLite | Concurrent writer and local storage constraints | Persistent local volume, transactional consistency; future database scaling only when justified |
+| Streamlit Community Cloud | Free-tier resource limits, temporary data, uptime not guaranteed | Primary Docker evaluation remains independent |
 
-## Local Development (Without Docker)
+The Cloud demo's target hosting cost is zero; this is not a production hosting cost guarantee. Wispr Flow and coding assistants, where used in development, are not runtime dependencies of KadaiOS.
 
-### Backend
-```bash
-cd backend
-python -m venv .venv
-# Windows: .venv\Scripts\activate
-# macOS/Linux: source .venv/bin/activate
-pip install -r requirements.txt
-uvicorn app.main:app --reload --port 8000
-```
+## 8. Verification baseline
 
-Run backend tests:
-```bash
-python -m pytest tests -v
-```
+The following figures are **reported in the repository's Phase 3 and Phase 4 test reports**, not production metrics. The Phase 4 backend suite includes earlier regression coverage; do not add its count to the Phase 3 backend count.
 
-### Mobile / Expo
-```bash
-cd mobile
-npm ci
-npx expo start
-```
+| Check | Recorded result |
+|---|---|
+| Phase 4 backend suite | 240 passed (175 prior-phase regressions + 65 Phase 4 cases), locally and inside Docker |
+| Phase 3 multilingual transcript dataset | 132/132 passed, including 12 held-out cases |
+| Phase 4 assistant text commands | 49/49 passed |
+| Phase 4 browser scenarios | 6 passed |
+| Localization | 525 matching keys across six dictionaries in the Phase 4 report |
+| TypeScript, ESLint and exports | Passed in the Phase 4 report |
+| Keyless clean Docker startup | Passed in the Phase 4 report using an isolated stack |
+| SQLite persistence | Verified in recorded restart/recreation tests |
+| Browser transcription | 0/2 successful Phase 3 probes; Phase 4 also reports no usable transcript from the generated fixture |
+| English browser synthesis | Synthesis start observed in Chrome and Edge; audible quality and all locale voices not fully verified |
+| Streamlit local tests | Documented page, billing, stock, alias, isolation and reset checks; simulated speech events are not live microphone accuracy tests |
+| Physical Android | Phase 1 launch/demo reported by owner; later device and microphone acceptance checks require actual evidence |
 
-### Physical Android development
+**Functional baseline examples (controlled fixtures):**
 
-The Docker Web preview uses same-origin requests through Nginx. The native default `10.0.2.2:8000` is the Android emulator's host address. For a physical phone, connect both devices to the same Wi-Fi. Run `ipconfig` on the laptop and use the IPv4 address listed under **Wireless LAN adapter Wi-Fi**. Docker publishes FastAPI on port 8000. If running FastAPI directly, start it with `uvicorn app.main:app --reload --host 0.0.0.0 --port 8000`.
+- Phase 3: reviewed ₹100 draft corrected to ₹60; one Cash sale, milk stock 3 → 1, bread unchanged; duplicate confirmation and rollback tested.
+- Phase 4: three milk packets with two recorded sales/day give 1.5 days of coverage and a six-packet reorder point.
+- Phase 4: five bread packets at ₹30 purchase cost produce ₹150 cost exposure.
+
+Fixture values are not necessarily the current live demo prices or stock. Throughput, p50/p95 latency, resource usage under load, production availability and real-world speech accuracy have **not been benchmarked** in the reviewed reports. Establish those baselines in the finale rather than inventing measurements.
+
+Sources: [Phase 1](docs/PHASE_1_TEST_REPORT.md), [Phase 2](docs/PHASE_2_TEST_REPORT.md), [Phase 3](docs/PHASE_3_TEST_REPORT.md), [Phase 4](docs/PHASE_4_TEST_REPORT.md), [Streamlit deployment and verification](docs/STREAMLIT_DEPLOYMENT.md).
+
+## 9. Run the native Android application
+
+Keep the local backend running. Connect the laptop and Android device to the same Wi-Fi. Use `ipconfig` on Windows to find the laptop Wi-Fi IPv4 address.
+
+From the repository root, in PowerShell:
 
 ```powershell
-docker compose up --build -d
+docker compose up -d
 cd mobile
-$env:EXPO_PUBLIC_API_URL = 'http://<Wi-Fi IPv4>:8000'
+npm.cmd ci
+$env:EXPO_PUBLIC_API_URL = 'http://<laptop-Wi-Fi-IPv4>:8000'
 npx.cmd expo start --go --lan --clear
 ```
 
-Replace the example address with your Wi-Fi IPv4 address. You can also put `EXPO_PUBLIC_API_URL` in the Git-ignored `mobile/.env.local`. Stop the previous Expo server before restarting and scan the new QR code. In the phone's browser, open `http://<Wi-Fi IPv4>:8000/api/health` and look for `"status":"ok"`. Then open KadaiOS in Expo Go and tap **Try Demo Shop**. If the direct address is unreachable but the same health path on port 3000 works, use port 3000 for the API URL and restart Metro.
+Replace the placeholder with the actual LAN address; do not commit a personal IP. Scan the Metro QR code with Expo Go. Check `/api/health` from the phone browser first if connection fails. Keep any working local configuration in the ignored `mobile/.env.local`.
 
-Use the LAN HTTP address for local development. For a separate local Web preview, run `npx expo start --web --port 3001`. The owner verified Phase 1 demo connectivity on physical Android. The [Phase 2 checklist](docs/PHASE_2_TEST_REPORT.md) covers the new workflows. System font scaling, TalkBack, and hardware Back are scheduled for final device testing.
+Expo Go supports the typed command path and keyboard dictation where available. The Phase 3 report documents a separate native development build for in-app microphone recognition. Follow the actual dependency and Android SDK instructions in the latest source and [Phase 3 test report](docs/PHASE_3_TEST_REPORT.md); do not assume the Expo Go microphone is equivalent to the development-build microphone.
 
----
+## 10. Run the optional Streamlit web demo locally
 
-## Prototype limitations
-- Microphone recognition and spoken replies depend on the browser or device speech service. The Tamil packs cover documented shop vocabulary. Accent and dialect coverage need further device testing.
-- The prototype records UPI manually and tracks unpaid credit. Credit repayment, payment gateways, commercial invoicing, and retailer-to-retailer stock rescue are reserved for the finale.
-- Mobile-number ownership verification, advanced account recovery, and offline synchronization are deferred.
+Use Python 3.12 in a separate virtual environment. From the project root (Windows PowerShell):
+
+```powershell
+python -m venv .streamlit-venv
+.\.streamlit-venv\Scripts\python.exe -m pip install -r streamlit_demo/requirements.txt
+.\.streamlit-venv\Scripts\python.exe -m streamlit run streamlit_demo/app.py
+```
+
+Open http://localhost:8501. Cloud deployment uses `main`, `streamlit_demo/app.py`, Python 3.12 and no required Streamlit Secrets. Read [Streamlit deployment](docs/STREAMLIT_DEPLOYMENT.md) for details. The public demo uses fictional records and does not guarantee persistence. The local Docker path remains the required evaluation environment.
+
+## 11. Repository layout
+
+```text
+KadaiOS/
+├── mobile/              # Expo application and web build
+├── backend/             # FastAPI, SQLite and business services
+├── streamlit_demo/      # Optional public web demo
+├── docs/                # Architecture and phase test reports
+├── docker-compose.yml   # Judge evaluation stack
+├── .env.example         # Safe configuration examples
+├── PROJECT_STATUS.md
+└── README.md
+```
+
+For implementation details see [stockout](docs/PREDICTIVE_STOCKOUT.md), [expiry](docs/EXPIRY_RESCUE.md) and [business intelligence](docs/BUSINESS_INTELLIGENCE.md).
+
+## 12. Known limitations and finale roadmap
+
+Round 2 prioritizes a working grocery-store prototype. Broader colloquial and regional speech coverage, native microphone and accessibility verification, mixed-category onboarding, multiple independent shops, tea-shop recipes and ingredient inventory, category-specific templates, neighbourhood stock rescue, cooperative purchasing, offline synchronization, calls/SMS and real payment integration remain limited, pending or deferred. Do not represent planned features as shipped.
+
+The public demo is supplementary. Free hosting and browser recognition can fail; typed commands and the local Docker evaluation path remain the relevant fallbacks. UPI and Credit are bookkeeping labels, not payment processing or bank integrations.
+
+## 13. Submission readiness
+
+Before submitting, verify the final Git commit with a fresh clone and `docker compose up` without secrets, verify the public live link in a signed-out browser, test actual speech input and safe transaction handling, and check that the YouTube demo is public or unlisted and no longer than three minutes. Add its actual link above. Submit the PDF pitch deck covering the problem, solution, target users and market size, dependency costs/failure alternatives, and launch plan. No production-readiness or fresh final-commit verification is claimed by this draft.
