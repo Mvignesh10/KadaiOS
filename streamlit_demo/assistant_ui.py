@@ -6,17 +6,27 @@ from uuid import uuid4
 import streamlit as st
 
 from backend_adapter import DemoError
+from shell_ui import go
 from ui import bill_items, qty, receipt, rupees
 
 _SPEECH = st.components.v2.component(
     "kadaios_browser_speech",
-    html='<button type="button" data-start></button> <button type="button" data-play></button>'
-         ' <button type="button" data-stop></button><div role="status" aria-live="polite"></div>',
-    css="""button {border: 1px solid #115E48; border-radius: .55rem; color: #115E48;
-                   padding: .5rem .8rem; margin: .25rem .25rem .25rem 0; background: #DDF3DD; cursor: pointer;}
-           button[data-start]:not(:disabled) {background: #FFCB47;}
-           button:disabled {opacity: .6; cursor: default;}
-           [role="status"] {overflow-wrap: anywhere;}""",
+    html="""<div class="panel">
+        <div class="recorder">
+          <button type="button" data-start>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="9" y="2.5" width="6" height="12" rx="3"/>
+              <path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.5m-3.5 0h7"/>
+            </svg>
+          </button>
+          <div data-mic-label></div>
+        </div>
+        <div class="playback"><button type="button" data-play hidden></button>
+          <button type="button" data-stop hidden></button></div>
+        <div role="status" aria-live="polite"></div>
+      </div>""",
+    css=Path(__file__).with_name("speech.css").read_text(encoding="utf-8"),
     js=Path(__file__).with_name("speech.js").read_text(encoding="utf-8"),
 )
 
@@ -30,7 +40,8 @@ def submit(ui, route, *, display=None, **values):
 def finish(ui):
     path, event_id, language, display, values = ui.state["voice_request"]
     try:
-        result = ui.demo.voice(ui.shop, language, path, event_id=event_id, **values)
+        with st.spinner(ui.t("assist.processing")):
+            result = ui.demo.voice(ui.shop, language, path, event_id=event_id, **values)
     except DemoError as exc:
         if exc.status < 500:
             ui.state.pop("voice_request")
@@ -83,24 +94,12 @@ def voice_card(ui, reply):
             submit(ui, "voice/cancel", action_id=action)
 
 
-def assistant(ui):
+def microphone(ui, *, on_home=False, reply=None):
     t = ui.t
-    st.caption(t("guide"))
-    st.caption(t("browser_voice"))
-    st.caption(t("assist.privacy"))
-    for role, message in ui.state.get("chat", []):
-        with st.chat_message(role):
-            st.text(message)
-    reply = ui.state.get("voice_reply")
-    if reply:
-        voice_card(ui, reply)
-    if "voice_request" in ui.state:
-        if st.button(t("assist.retry"), type="primary"):
-            finish(ui)
-        return
     speech = _SPEECH(
-        key=f"speech_{ui.shop}", on_transcript_change=lambda: None,
+        key=f"speech_{'home' if on_home else 'assistant'}_{ui.shop}", on_transcript_change=lambda: None,
         data={
+            "home": on_home, "listening": t("listening"), "transcribing": t("transcribing"),
             "locale": f"{ui.language}-IN", "reply": reply["message"] if reply else "",
             "replyLocale": reply["locale"] if reply else f"{ui.language}-IN",
             **{field: t("assist." + key) for field, key in (
@@ -111,12 +110,36 @@ def assistant(ui):
             )},
         },
     )
-    # Speech only fills the editable form. Its submit button is the sole entry for the transcript.
+    if isinstance(speech.transcript, str) and speech.transcript.strip():
+        ui.state["transcript"] = speech.transcript.strip()[:500]
+        if on_home:
+            go("nav.speak")
+            st.rerun()
+
+
+def assistant(ui):
+    t = ui.t
+    st.caption(t("guide"))
+    for role, message in ui.state.get("chat", []):
+        with st.chat_message(role):
+            st.text(message)
+    reply = ui.state.get("voice_reply")
+    if reply:
+        voice_card(ui, reply)
+    if "voice_request" in ui.state:
+        if st.button(t("assist.retry"), type="primary"):
+            finish(ui)
+        return
+    microphone(ui, reply=reply)
+    # A transcript only fills the editable field. Sending stays an explicit action.
     input_key = f"command_{ui.shop}"
-    if isinstance(speech.transcript, str):
-        st.session_state[input_key] = speech.transcript[:500]
+    if transcript := ui.state.pop("transcript", None):
+        st.session_state[input_key] = transcript
     with st.form("assistant_command", clear_on_submit=True):
         command = st.text_input(t("assist.command"), placeholder=t("assist.commandHint"), max_chars=500, key=input_key)
         if st.form_submit_button(t("assist.send"), type="primary") and command.strip():
             submit(ui, "voice/interpret", display=command.strip(), transcript=command.strip(),
                    action_id=reply["pending_action_id"] if reply else None)
+    with st.expander(t("help.title")):
+        st.caption(t("browser_voice"))
+        st.caption(t("assist.privacy"))

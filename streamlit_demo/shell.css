@@ -1,0 +1,87 @@
+/* Scope native widget styling to named KadaiOS containers. */
+.stMainBlockContainer {
+  max-width: 52rem;
+  padding-top: 3.25rem;
+}
+.stMainBlockContainer h2 { font-size: clamp(1.55rem, 4.8vw, 1.95rem); }
+.stMainBlockContainer h3 { font-size: clamp(1.22rem, 4vw, 1.5rem); }
+
+.st-key-kadaios_brand img {
+  width: min(202px, 100%);
+  height: auto;
+}
+.st-key-kadaios_brand [data-testid="stVerticalBlock"] { gap: 0; }
+.st-key-kadaios_brand p { margin: 0; }
+.st-key-kadaios_brand [data-testid="stCaptionContainer"] { color: #40584e; }
+
+.st-key-kadaios_nav {
+  border-radius: 18px;
+  border: 1px solid #cedcd2;
+  background: #fff;
+  padding: .35rem;
+}
+.st-key-kadaios_nav [data-testid="stHorizontalBlock"],
+.st-key-kadaios_tools [data-testid="stHorizontalBlock"] {
+  display: grid;
+  align-items: stretch;
+}
+.st-key-kadaios_nav [data-testid="stHorizontalBlock"] { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.st-key-kadaios_tools [data-testid="stHorizontalBlock"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.st-key-kadaios_nav [data-testid="stColumn"], .st-key-kadaios_tools [data-testid="stColumn"] {
+  width: 100%;
+  min-width: 0;
+}
+.st-key-kadaios_nav button {
+  flex-direction: column;
+  gap: .2rem;
+  min-height: 56px;
+  border: 0;
+  border-radius: 12px;
+  padding: .3rem .12rem;
+  color: #115E48;
+  background: transparent;
+}
+.st-key-kadaios_nav button p {
+  font-size: clamp(.65rem, 2.6vw, .88rem);
+  font-weight: 700;
+  line-height: 1.12;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.st-key-kadaios_nav button[kind="primary"] { background: #DDF3DD; color: #115E48; }
+.st-key-tab_nav-speak button [data-testid="stIconMaterial"] { color: #115E48; }
+.st-key-kadaios_nav button:focus-visible, .st-key-kadaios_tools button:focus-visible {
+  outline: 2px solid #115E48;
+  outline-offset: 2px;
+}
+.st-key-kadaios_tools button, .st-key-kadaios_more button {
+  min-height: 3.3rem;
+  justify-content: flex-start;
+  text-align: start;
+  border: 1px solid #cedcd2;
+  border-inline-start: .28rem solid var(--feature, #115E48);
+  border-radius: 13px;
+  background: #fff;
+  color: #17342C;
+  font-weight: 700;
+}
+.st-key-kadaios_tools button p { line-height: 1.2; }
+.st-key-kadaios_tools [class*="card_tool-bills"] { --feature: #FF8652; }
+.st-key-kadaios_tools [class*="card_tool-stock"] { --feature: #3979D6; }
+.st-key-kadaios_tools [class*="card_tool-money"] { --feature: #FFE1DC; }
+.st-key-kadaios_tools [class*="card_feature-stockWarnings"] { --feature: #FFCB47; }
+.st-key-kadaios_tools [class*="card_feature-saveProducts"] { --feature: #FF8652; }
+.st-key-kadaios_tools [class*="card_feature-smartTips"] { --feature: #8964C8; }
+.st-key-kadaios_voice_home {
+  text-align: center;
+  padding: .85rem 1rem 1rem;
+  border-radius: 20px;
+  background: #DDF3DD;
+}
+.st-key-kadaios_voice_home [data-testid="stVerticalBlock"] { gap: .5rem; }
+.st-key-kadaios_voice_home [data-testid="stHeading"] { text-align: center; }
+.st-key-kadaios_voice_home .st-key-home_type { align-self: center; }
+
+@media (max-width: 640px) {
+  .stMainBlockContainer { padding-inline: 1rem; }
+}

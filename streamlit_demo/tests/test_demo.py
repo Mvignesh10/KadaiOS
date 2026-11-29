@@ -148,14 +148,22 @@ def start_app():
     return app
 
 
+def navigate(app, page):
+    if page in {"nav.home", "tool.bills", "nav.speak", "tool.stock", "nav.more"}:
+        return app.button(key=f"tab_{page}").click().run()
+    app.button(key="tab_nav.more").click().run()
+    return app.button(key=f"more_{page}").click().run()
+
+
 def test_all_pages_in_six_languages():
     app = start_app()
     try:
         for language in ("en", "ta", "ml", "te", "kn", "hi"):
             app.selectbox(key="language").select(language).run()
             for page in ("nav.home", "tool.bills", "nav.speak", "tool.stock", "tool.money", "feature.stockWarnings",
-                         "feature.saveProducts", "feature.smartTips", "ops.history", "settings.title"):
-                app.selectbox(key="page").select(page).run()
+                         "feature.saveProducts", "feature.smartTips", "ops.history", "settings.title", "nav.more"):
+                navigate(app, page)
+                assert app.session_state.page == page
                 assert not app.exception, (language, page, app.exception)
                 assert not app.error, (language, page, app.error)
     finally:
@@ -167,10 +175,10 @@ def test_streamlit_manual_bill_and_reset():
     try:
         demo = app.session_state.demo
         before = dashboard(demo)["today_bill_count"]
-        app.selectbox(key="page").select("tool.bills").run()
+        navigate(app, "tool.bills")
         pid = lookup(demo, "Milk")["product_id"]
         app.selectbox(key="bill_product").select(pid).run()
-        app.button[0].click().run()
+        next(btn for btn in app.button if btn.label == "Add or update bill item").click().run()
         next(btn for btn in app.button if btn.label == "Review bill").click().run()
         assert dashboard(demo)["today_bill_count"] == before
         operation_id = app.session_state.shop_ui[SHOP]["bill_review"][2]["operation_id"]
@@ -181,7 +189,7 @@ def test_streamlit_manual_bill_and_reset():
         assert not app.exception
         assert dashboard(demo)["today_bill_count"] == before + 1
         assert app.session_state.shop_ui[SHOP]["receipt"]
-        app.selectbox(key="page").select("settings.title").run()
+        navigate(app, "settings.title")
         app.checkbox[0].check().run()
         next(btn for btn in app.button if btn.label == "Reset demo data").click().run()
         assert not app.exception and app.session_state.demo.path != demo.path
@@ -197,7 +205,7 @@ def test_streamlit_alias_requires_confirmation_and_stays_in_the_shop():
         demo = app.session_state.demo
         milk = lookup(demo, "Milk")["product_id"]
         path = f"/api/products/{milk}/aliases"
-        app.selectbox(key="page").select("tool.stock").run()
+        navigate(app, "tool.stock")
         app.selectbox(key="stock_product").select(milk).run()
         next(field for field in app.text_input if field.label == "Product nickname").input("Sample Moo")
         next(btn for btn in app.button if btn.label == "Review nickname").click().run()
@@ -210,5 +218,28 @@ def test_streamlit_alias_requires_confirmation_and_stays_in_the_shop():
         result = demo.voice(SHOP, "en", "/api/voice/interpret", event_id=uuid4().hex,
                             transcript="How much Sample Moo is left?")
         assert milk in result["entities"]["product_ids"]
+    finally:
+        app.session_state.demo.close()
+
+
+def test_home_shortcuts_and_typed_voice_cancellation():
+    app = start_app()
+    try:
+        for page in ("tool.bills", "tool.stock", "tool.money", "feature.stockWarnings",
+                     "feature.saveProducts", "feature.smartTips"):
+            app.button(key=f"card_{page}").click().run()
+            assert app.session_state.page == page and not app.exception
+            navigate(app, "nav.home")
+
+        app.button(key="home_type").click().run()
+        assert app.session_state.page == "nav.speak"
+        app.text_input(key=f"command_{SHOP}").input("Create a bill for one milk packet cash")
+        next(btn for btn in app.button if btn.label == "Send command").click().run()
+        assert app.session_state.shop_ui[SHOP]["voice_reply"]["confirmation_required"]
+        demo = app.session_state.demo
+        count = dashboard(demo)["today_bill_count"]
+        app.button(key="voice_cancel").click().run()
+        assert app.session_state.shop_ui[SHOP]["voice_reply"]["status"] == "cancelled"
+        assert dashboard(demo)["today_bill_count"] == count
     finally:
         app.session_state.demo.close()

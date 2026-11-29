@@ -2,6 +2,8 @@
 
 import streamlit as st
 
+from assistant_ui import microphone
+from shell_ui import cards, go
 from ui import metrics, qty, rupees, transaction_table
 
 RISK = {
@@ -36,6 +38,13 @@ def tips(ui, recommendations):
 
 def home(ui):
     t = ui.t
+    with st.container(key="kadaios_voice_home"):
+        st.subheader(t("voice.title"), anchor=False)
+        st.caption(t("dashboard.voiceInstruction"))
+        microphone(ui, on_home=True)
+        st.button(t("assist.command"), key="home_type", on_click=go, args=("nav.speak",))
+    st.subheader(t("dashboard.tools"), anchor=False)
+    cards(t)
     dashboard = ui.api("dashboard")
     metrics(ui, dashboard, {
         "dashboard.sales": "today_sales_paise", "ops.receivedToday": "today_received_paise",

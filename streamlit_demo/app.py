@@ -6,6 +6,7 @@ from backend_adapter import ROOT, DemoError, DemoSession
 from assistant_ui import assistant, finish, submit, voice_card
 from intelligence_ui import expiry, home, smart_tips, stock_warnings
 from labels import ERRORS, LANGUAGES, labels
+from shell_ui import go, more, navigation, styles
 from ui import ShopUI, bills, history, money, stock
 
 BRAND = ROOT / "mobile" / "assets" / "branding"
@@ -31,6 +32,7 @@ def settings(demo, t, shop):
             st.session_state.demo = fresh
             st.session_state.shop_ui = {}
             st.session_state.pop("shop_id", None)
+            go("nav.home")
             st.session_state["intro_notice"] = True
             st.rerun()
 
@@ -54,21 +56,19 @@ def stock_page(ui):
 PAGES = {
     "nav.home": home, "tool.bills": bills, "nav.speak": assistant, "tool.stock": stock_page,
     "tool.money": money, "feature.stockWarnings": stock_warnings, "feature.saveProducts": expiry,
-    "feature.smartTips": smart_tips, "ops.history": history, "settings.title": None,
+    "feature.smartTips": smart_tips, "ops.history": history, "settings.title": None, "nav.more": more,
 }
 
 
 def main():
     st.set_page_config(page_title=TITLE, page_icon=str(BRAND / "favicon-48.png"), layout="centered")
-    st.logo(str(BRAND / "logo-horizontal.png"), icon_image=str(BRAND / "icon-light-256.png"))
+    styles()
     language = st.sidebar.selectbox("Language · மொழி", list(LANGUAGES), format_func=LANGUAGES.__getitem__,
                                     key="language")
     t = labels(language)
-    st.title(TITLE)
-    st.caption(t("welcome.tagline"))
-    if language == "en":
-        st.caption(labels("ta")("welcome.tagline"))
-    st.info(t("fictional"))
+    with st.container(key="kadaios_brand"):
+        st.image(str(BRAND / "logo-horizontal.png"), width=202)
+        st.caption(f"{TITLE} · {t('welcome.tagline')}")
 
     try:
         if "demo" not in st.session_state:
@@ -77,23 +77,26 @@ def main():
         demo = st.session_state.demo
         shop = st.session_state.get("shop_id")
         if shop is None:
+            st.info(t("fictional"))
             if st.session_state.pop("intro_notice", False):
                 st.success(t("reset_done"))
             shop = select_shop(demo, t, "first_shop")
             if st.button(t("onboard.open"), type="primary", disabled=shop is None):
                 st.session_state.shop_id = shop
+                go("nav.home")
                 st.rerun()
             return
 
         profile = demo.call("GET", f"/api/shops/{shop}")
-        st.text(profile["shop_name"])
-        page = st.selectbox(t("navigation"), list(PAGES), format_func=t, key="page")
-        st.header(t(page))
+        page = st.session_state.get("page", "nav.home")
+        navigation(t, page)
+        st.header(profile["shop_name"] if page == "nav.home" else t(page), anchor=False)
         state = st.session_state.shop_ui.setdefault(shop, {})
         ui = ShopUI(demo, shop, language, t, state)
         if notice := state.pop("notice", None):
             st.success(t(notice))
         if page == "settings.title":
+            st.caption(t("fictional"))
             settings(demo, t, shop)
         else:
             PAGES[page](ui)

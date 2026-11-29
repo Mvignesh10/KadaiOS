@@ -1,6 +1,8 @@
 // Browser Web Speech, with a visible editable-text handoff and no automatic submission.
 export default function ({parentElement, data, setTriggerValue}) {
+  const panel = parentElement.querySelector('.panel');
   const start = parentElement.querySelector('[data-start]');
+  const micLabel = parentElement.querySelector('[data-mic-label]');
   const play = parentElement.querySelector('[data-play]');
   const stop = parentElement.querySelector('[data-stop]');
   const status = parentElement.querySelector('[role="status"]');
@@ -10,57 +12,79 @@ export default function ({parentElement, data, setTriggerValue}) {
   let recognition;
   let timer;
 
-  start.textContent = data.start;
+  panel.dataset.home = String(data.home);
+  function view(state, message, buttonLabel = data.start) {
+    panel.dataset.state = state;
+    status.textContent = message;
+    start.setAttribute('aria-label', buttonLabel);
+    micLabel.textContent = buttonLabel;
+  }
+  view(Recognizer ? 'idle' : 'error', Recognizer ? '' : data.unavailable);
   start.disabled = !Recognizer;
   play.textContent = data.play;
   stop.textContent = data.stop;
   play.hidden = stop.hidden = !data.reply;
-  if (!Recognizer) status.textContent = data.unavailable;
-
   const idle = () => {
     clearTimeout(timer);
     recognition = undefined;
-    start.textContent = data.start;
+    start.setAttribute('aria-label', data.start);
+    micLabel.textContent = data.start;
   };
 
   start.onclick = () => {
     if (recognition) {
-      recognition.stop();
+      view('processing', data.transcribing, data.finish);
+      try {
+        recognition.stop();
+      } catch {
+        recognition.abort();
+        view('error', data.service);
+        idle();
+      }
       return;
     }
-    let finished = false;
-    recognition = new Recognizer();
-    recognition.lang = data.locale;
-    recognition.continuous = false;
-    recognition.interimResults = true;
-    recognition.onresult = ({results, resultIndex}) => {
-      for (let index = resultIndex; index < results.length; index++) {
-        const result = results[index];
-        status.textContent = result[0].transcript;
-        if (result.isFinal && !finished) {
-          finished = true;
-          setTriggerValue('transcript', result[0].transcript.slice(0, 500));
-        }
-      }
-    };
-    recognition.onnomatch = () => { status.textContent = data.noSpeech; };
-    recognition.onend = idle;
-    recognition.onerror = ({error}) => {
-      status.textContent = ['not-allowed', 'service-not-allowed', 'audio-capture'].includes(error)
-        ? data.denied : error === 'no-speech' ? data.noSpeech
-        : error === 'language-not-supported' ? data.languageUnavailable : data.service;
-      idle();
-    };
-    status.textContent = data.starting;
-    start.textContent = data.finish;
     try {
-      recognition.start();
+      let settled = false;
+      const current = new Recognizer();
+      const fail = message => {
+        if (settled) return;
+        settled = true;
+        view('error', message);
+        idle();
+      };
+      recognition = current;
+      current.lang = data.locale;
+      current.continuous = false;
+      current.interimResults = false;
+      current.onstart = () => { if (!settled) view('listening', data.listening, data.finish); };
+      current.onspeechend = () => { if (!settled) view('processing', data.transcribing, data.finish); };
+      current.onresult = ({results, resultIndex}) => {
+        const transcript = Array.from(results).slice(resultIndex).filter(result => result.isFinal)
+          .map(result => result[0].transcript).join(' ').trim();
+        if (!settled && transcript) {
+          settled = true;
+          view('idle', transcript);
+          idle();
+          setTriggerValue('transcript', transcript.slice(0, 500));
+        }
+      };
+      current.onnomatch = current.onend = () => fail(data.noSpeech);
+      current.onerror = ({error}) => {
+        const messages = {
+          'not-allowed': data.denied, 'service-not-allowed': data.denied, 'no-speech': data.noSpeech,
+          'language-not-supported': data.languageUnavailable,
+        };
+        fail(messages[error] ?? data.service);
+      };
+      view('opening', data.starting, data.finish);
       timer = setTimeout(() => {
-        status.textContent = data.timeout;
-        recognition?.abort();
+        fail(data.timeout);
+        current.abort();
       }, 15000);
+      // Starting inside the tap keeps the browser's user gesture and permission prompt.
+      current.start();
     } catch {
-      status.textContent = data.service;
+      view('error', data.service);
       idle();
     }
   };
@@ -93,6 +117,7 @@ export default function ({parentElement, data, setTriggerValue}) {
   return () => {
     clearTimeout(timer);
     if (recognition) {
+      recognition.onstart = recognition.onspeechend = null;
       recognition.onresult = recognition.onerror = recognition.onend = recognition.onnomatch = null;
       recognition.abort();
     }
