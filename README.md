@@ -2,7 +2,7 @@
 
 **KadaiOS** is a multilingual, voice-first business management mobile application designed for Indian small shopkeepers (Wispr x Scaler Hackathon — Round 2).
 
-> **Round 2 prototype.** KadaiOS includes a six-language shop assistant, a live SQLite dashboard, batch inventory, billing, and a money ledger. Judges can open any of the three fictional demo shops without an account or AI credentials.
+> **Round 2 prototype.** KadaiOS includes a six-language shop assistant, a live SQLite dashboard, batch inventory, billing, and a money ledger. Phase 4 adds stockout estimates, expiry warnings, and Smart Tips based on recorded shop activity. Judges can open any of the three fictional demo shops without an account or AI credentials.
 
 ---
 
@@ -66,6 +66,14 @@ See [project status](PROJECT_STATUS.md) for verification results and pending phy
 Open **Speak** from Home or the bottom navigation. Type a command, use the keyboard's dictation, or start the microphone where a supported speech service is available. Try “How much rice is left?” or “Rendu milk packet bill podu.” The assistant asks for missing details, displays the quoted bill, and saves it only after a separate confirmation. [Multilingual commands](docs/MULTILINGUAL_COMMANDS.md)
 
 Expo Go supports typing and keyboard dictation. In-app Android recognition requires a development build with the native speech module and an available device recognizer. Synthesized replies use browser or device voices. The typed flow is verified, and live microphone transcription and Phase 3 physical Android testing remain open. [Speech setup and Android commands](docs/VOICE_ARCHITECTURE.md) · [Phase 3 test report](docs/PHASE_3_TEST_REPORT.md)
+
+## Phase 4 intelligent business engines
+
+- **Stock Warnings** estimates when saleable stock may run out and how much to buy. Set delivery, safety buffer, and coverage days for the shop. [Predictive stockout](docs/PREDICTIVE_STOCKOUT.md)
+- **Save Products** shows approaching and expired batches, known purchase cost at risk, and a link to review stock removal. [Expiry rescue](docs/EXPIRY_RESCUE.md)
+- **Smart Tips** shows actual sales and expense trends, product performance, money flow, and recommendations. Home and Notifications show current priorities. [Business intelligence](docs/BUSINESS_INTELLIGENCE.md)
+
+In a fresh Murugan Stores demo, ask “பால் எப்போ தீரும்?” or “When will milk run out?” in the matching assistant language. The forecast starts at about 1.5 days from 3 saleable packets and 2 recorded sales per completed day. Confirm a fictional bill, then check the updated forecast. New demo databases include 14 completed days of sales. Previous demo data is retained. [Phase 4 test report](docs/PHASE_4_TEST_REPORT.md)
 
 ## Implemented Phase 1 Features
 
@@ -144,5 +152,5 @@ Use the LAN HTTP address for local development. For a separate local Web preview
 
 ## Prototype limitations
 - Microphone recognition and spoken replies depend on the browser or device speech service. The Tamil packs cover documented shop vocabulary. Accent and dialect coverage need further device testing.
-- The prototype records UPI manually and tracks unpaid credit. Credit repayment, payment gateways, commercial invoicing, and Stock Rescue are deferred.
+- The prototype records UPI manually and tracks unpaid credit. Credit repayment, payment gateways, commercial invoicing, and retailer-to-retailer stock rescue are reserved for the finale.
 - Mobile-number ownership verification, advanced account recovery, and offline synchronization are deferred.

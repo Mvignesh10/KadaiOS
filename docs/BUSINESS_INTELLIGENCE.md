@@ -1,0 +1,13 @@
+# Business intelligence
+
+**Smart Tips** shows actual completed bills, sales by day, best sellers by recorded revenue, regularly sold products, slow-moving products, paid expense categories, receipts and outstanding credit. **Home** shows the five highest-priority recommendations. **Notifications** lists current recommendations, supports read status, and stops showing a warning when its underlying issue resolves.
+
+Weekly comparisons use the last seven completed Kolkata business days and the preceding seven. Fourteen observed days and a nonzero previous period are required for a percentage. The 30-day and daily sections show the transactions actually recorded and label limited history. Completed sale-line totals use historical prices. Phase 1 carry-forward aggregate figures can appear on Home but are excluded from completed-bill intelligence because they have no sale lines. Product results identify regular sellers with sales on at least three of the past seven completed days. Slow movers require 14 observed days with no recorded sales and reconcilable stock movements showing availability.
+
+Sales include credit bills. Receipts use recorded Cash and UPI sales plus other income. Outstanding credit stays separate, and net money flow is received money less paid expenses. Historical receipts with unknown payment method contribute to sales value and bill counts. Profit is outside this calculation.
+
+Recommendations use stable issue identifiers and supporting values. Priority is expired stock, immediate stockout, imminent expiry, approaching stock shortage, negative money flow, other expiry warnings, expenses and credit, and growth or purchase opportunities. The two new SQLite tables store shop restocking preferences and read marks. Derived calculations run on demand. A demo read mark is tied to the current demo session; registered-shop marks are retained for the owner. Existing shops and transactions are preserved. New demo databases start with 14 completed days of fictional, reconciled sales and stock movements.
+
+Endpoints include `GET /api/intelligence/business-summary`, `/sales-trends`, `/recommendations` and `/notifications`, plus `POST /api/intelligence/notifications/{notification_id}/read`. All use existing shop and session checks.
+
+Speak supports stockout timing, critical stock, restock lists and quantities, near expiry, expired products, expiry cost and actions, weekly summary, best and slow sellers, sales comparison, expenses and Smart Tips. The app accepts Tamil, Tanglish, English, Malayalam, Telugu, Kannada and Hindi text examples. Six localized reply sets use the existing browser or device speech output when a voice is available. Native-speaker review and speech-provider acceptance are separate from text verification.

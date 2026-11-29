@@ -1,4 +1,5 @@
 import type { InventoryItem, LanguageCode } from './api';
+import type { IntelligenceCard } from './intelligence';
 import type { BillLine, BusinessTransaction, MoneySummary, Payment, Receipt } from './operations';
 
 export type AssistantLocale = `${LanguageCode}-IN`;
@@ -16,6 +17,7 @@ type Stock = Pick<InventoryItem, 'product_id' | 'name' | 'unit' | 'available_qua
 type Summary = Omit<MoneySummary, 'recent'> & { bill_count: number };
 
 export type VoiceCard =
+  | IntelligenceCard
   | { kind: 'bill'; items: (BillLine & { display_name: string })[]; total_paise: number; payment_method: Payment | null }
   | { kind: 'choices'; products: { id: number; name: string }[] }
   | { kind: 'stock'; products: Stock[] }

@@ -200,9 +200,10 @@ def money_records(request: Request, shop_id: ShopId, period: Period = "all",
 
 @router.get("/transactions")
 def transactions(request: Request, shop_id: ShopId, kind: HistoryType = "all",
-                 period: Period = "all", offset: Annotated[int, Query(ge=0)] = 0):
+                 period: Period = "all", offset: Annotated[int, Query(ge=0)] = 0,
+                 product_id: Annotated[int | None, Query(gt=0)] = None):
     with shop_connection(request, shop_id) as conn:
-        return transaction_history(conn, shop_id, kind, period, offset)
+        return transaction_history(conn, shop_id, kind, period, offset, product_id=product_id)
 
 
 @router.get("/money/summary")

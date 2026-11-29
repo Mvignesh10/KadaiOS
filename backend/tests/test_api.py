@@ -360,8 +360,8 @@ def test_dashboard_distinguishes_expired_available_and_out_of_stock(client: Test
     assert "Paal" not in milk["expired"]["product"]["localized_names"].values()
     bread = [alert for alert in summary["alerts"] if alert["product"]["name"] == "Bread"]
     assert {alert["kind"] for alert in bread} == {"low_stock", "near_expiry"}
-    assert next(alert for alert in bread if alert["kind"] == "near_expiry")["days_until_expiry"] == 2
-    assert next(alert for alert in bread if alert["kind"] == "low_stock")["quantity_milli"] == 3000
+    assert next(alert for alert in bread if alert["kind"] == "near_expiry")["days_until_expiry"] == 1
+    assert next(alert for alert in bread if alert["kind"] == "low_stock")["quantity_milli"] == 5000
     other = client.get("/api/dashboard/summary", params={"shop_id": second["id"]}).json()
     assert other["available_product_count"] == 15
     assert {a["kind"] for a in other["alerts"] if a["product"]["name"] == "Milk"} == {"near_expiry"}

@@ -5,6 +5,7 @@ import sqlite3
 
 from app.business import shop_response
 from app.business_time import business_today
+from app.business_intelligence import Intelligence
 from app.commerce import money_summary, transaction_history
 from app.inventory import compatibility_product, list_stock
 from app.schemas import (
@@ -112,4 +113,5 @@ def dashboard_for(conn: sqlite3.Connection, shop: sqlite3.Row) -> DashboardRespo
         recent_transactions=transactions, recent_activity=activities[:8],
         alerts=stock_alerts(inventory, products, today),
         recent_events=recent_events(conn, shop_id, transactions, products),
+        intelligence=Intelligence(conn, shop_id, today, inventory).dashboard(),
     )

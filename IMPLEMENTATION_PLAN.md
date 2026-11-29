@@ -9,7 +9,7 @@ Phase 1 delivers a runnable end-to-end prototype with:
 - A **Python FastAPI + SQLite** backend with seeded demo data and persistent storage.
 - **Docker Compose** orchestration that launches with `docker compose up` without requiring external AI keys, `.env` configuration, or manual setup.
 
-Phase 2 adds product registration and inventory editing, billing with batch deductions, and the expense and income ledger. Phase 3 connects those services to a multilingual assistant with platform speech input and output. Predictive stockout, neighbourhood networking, expiry rescue, cooperative purchasing, offline sync, and IVR/SMS remain scheduled for later phases.
+Phase 2 adds product registration and inventory editing, billing with batch deductions, and the expense and income ledger. Phase 3 connects those services to a multilingual assistant with platform speech input and output. Phase 4 adds predictive stockout, expiry rescue within a shop, business analytics, and in-app notifications. Phase 5 is skipped for Round 2. Phase 6 covers final testing, documentation, and submission after approval.
 
 ### Phase 2 delivery
 
@@ -23,7 +23,13 @@ Phase 2 adds product registration and inventory editing, billing with batch dedu
 1. Platform speech adapters and the command field feed the same deterministic parser. [Voice architecture](docs/VOICE_ARCHITECTURE.md)
 2. Six text locales, Tamil and Tanglish vocabulary, and product aliases support contextual queries, corrections, and clarifications. [Supported commands](docs/MULTILINGUAL_COMMANDS.md)
 3. An authorized review protects writes through the Phase 2 services. The [Phase 3 test report](docs/PHASE_3_TEST_REPORT.md) records the verified and pending speech paths.
-4. Final verification passed the isolated ₹60 billing flow, forced rollback and retry, and all 132 multilingual text cases. Bill drafts now ask for each missing quantity before review. Verify a usable microphone transcript and complete physical Android acceptance before starting Phase 4.
+4. Final verification passed the isolated ₹60 billing flow, forced rollback and retry, and all 132 multilingual text cases. Bill drafts now ask for each missing quantity before review. Physical microphone acceptance is paused while the typed flow supports Phase 4 evaluation.
+
+### Phase 4 delivery
+
+1. Completed Kolkata business days and actual stock batches drive [stockout forecasts](docs/PREDICTIVE_STOCKOUT.md) and [expiry warnings](docs/EXPIRY_RESCUE.md).
+2. [Smart Tips and Notifications](docs/BUSINESS_INTELLIGENCE.md) use shared backend rules and existing shop permissions. Voice queries use the same calculations.
+3. Review the [Phase 4 test report](docs/PHASE_4_TEST_REPORT.md) before moving to Phase 6. Neighbourhood networking, retailer transfers, cooperative purchasing, live supplier ordering, external marketplaces, advanced forecasting, offline sync, payment processing, IVR and SMS are reserved for the finale.
 
 ---
 

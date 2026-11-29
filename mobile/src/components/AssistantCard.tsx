@@ -2,6 +2,7 @@ import { useRouter } from 'expo-router';
 import { useState } from 'react';
 
 import { BusinessTransactions } from '@/components/BusinessTransactions';
+import { IntelligenceReply } from '@/components/IntelligenceCards';
 import {
   BusinessCard, BusinessFeedback, BusinessHeading, BusinessLine, expenseKeys, lookup, payKeys, useBusinessFormat,
 } from '@/components/BusinessUI';
@@ -22,6 +23,7 @@ export function AssistantCard({ card, language, busy, select, teach, remove }: {
   const [removing, setRemoving] = useState<number>();
   const qty = (amount: number, code: string) => `${number(amount / 1000)} ${unit(code)}`;
 
+  if (card.kind === 'intelligence') return <IntelligenceReply card={card} language={language} />;
   if (card.kind === 'choices') {
     return <BusinessCard tone="info">
       {card.products.map((product) =>

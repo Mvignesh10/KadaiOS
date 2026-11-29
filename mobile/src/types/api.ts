@@ -1,3 +1,5 @@
+import type { IntelligenceOverview } from './intelligence';
+
 export type LanguageCode = 'ta' | 'en' | 'ml' | 'te' | 'kn' | 'hi';
 
 export interface HealthStatus {
@@ -135,6 +137,7 @@ export interface DashboardEvent {
 }
 
 export interface DashboardData {
+  intelligence?: IntelligenceOverview;
   shop: Shop;
   shop_name: string;
   business_date: string;

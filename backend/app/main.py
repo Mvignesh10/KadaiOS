@@ -10,7 +10,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from app.database import get_db, init_db
-from app.routers import auth, business, health, inventory, operations, preferences, products, shops, voice
+from app.routers import auth, business, health, intelligence, inventory, operations, preferences, products, shops, voice
 from app.security import TRUSTED_ORIGINS
 from app.seed import seed_database
 
@@ -62,5 +62,6 @@ app.include_router(shops.router)
 app.include_router(products.router)
 app.include_router(inventory.router)
 app.include_router(operations.router)
+app.include_router(intelligence.router)
 app.include_router(voice.router)
 app.include_router(preferences.router)

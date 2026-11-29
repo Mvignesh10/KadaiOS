@@ -16,18 +16,19 @@ const modes = { remove: 'ops.removeQty', set: 'ops.setQty' } as const;
 
 export default function StockChangeScreen() {
   const { activeShop } = useApp();
-  const { id, mode } = useLocalSearchParams<{ id: string; mode: string }>();
-  return activeShop && id ? <Loader key={`${activeShop.id}/${id}/${mode}`} shop={activeShop} id={id} adding={mode === 'add'} /> : null;
+  const { id, mode, reason } = useLocalSearchParams<{ id: string; mode: string; reason?: string }>();
+  return activeShop && id ? <Loader key={`${activeShop.id}/${id}/${mode}/${reason}`} shop={activeShop} id={id}
+    adding={mode === 'add'} expired={reason === 'expired'} /> : null;
 }
 
-function Loader({ shop, id, adding }: { shop: ShopScope; id: string; adding: boolean }) {
+function Loader({ shop, id, adding, expired }: { shop: ShopScope; id: string; adding: boolean; expired: boolean }) {
   const { t } = useBusinessFormat();
   const { result, error, retry } = useBusinessRead<ProductDetails>(shop, `products/${encodeURIComponent(id)}`);
-  return result ? <StockChange shop={shop} product={result.product} adding={adding} />
+  return result ? <StockChange shop={shop} product={result.product} adding={adding} expired={expired} />
     : <BusinessPage title={t(adding ? 'ops.addStock' : 'ops.adjustStock')} back><BusinessFeedback error={error} retry={retry} /></BusinessPage>;
 }
 
-function StockChange({ shop, product, adding }: { shop: ShopScope; product: InventoryItem; adding: boolean }) {
+function StockChange({ shop, product, adding, expired }: { shop: ShopScope; product: InventoryItem; adding: boolean; expired: boolean }) {
   const router = useRouter();
   const { t, name, unit, number, money, date } = useBusinessFormat();
   const mutation = useBusinessMutation(shop);
@@ -36,7 +37,7 @@ function StockChange({ shop, product, adding }: { shop: ShopScope; product: Inve
   const [purchase, setPurchase] = useState(businessDate);
   const [expiry, setExpiry] = useState('');
   const [mode, setMode] = useState<keyof typeof modes>('remove');
-  const [reason, setReason] = useState<keyof typeof reasonKeys>('damage');
+  const [reason, setReason] = useState<keyof typeof reasonKeys>(expired ? 'expired' : 'damage');
   const [error, setError] = useState<CopyKey>();
   const [review, setReview] = useState<{ body: object; qty: number; price: number | null; after: number }>();
   const formatQuantity = (milli: number) => `${number(milli / 1000)} ${unit(product.unit)}`;

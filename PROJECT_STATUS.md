@@ -4,11 +4,15 @@
 
 Phase 1 passed its Docker and Web foundation checks. The project owner confirmed **Try Demo Shop** on physical Android, clearing the Phase 2 prerequisite. See the [Phase 1 test report](docs/PHASE_1_TEST_REPORT.md) for the verified results.
 
+## Phase 4 intelligent business engines
+
+Stock Warnings, Save Products, Smart Tips, Home and Notifications use the same shop-scoped SQLite calculations as the assistant. Phase 4 adds delivery assumptions and persistent notification read marks. New fictional demo databases receive 14 completed days of sales. The main preview is available on port 3000 with existing records retained. The 240 backend cases and six isolated Chrome scenarios passed, including the Tamil bill-to-forecast demo. Phase 6 can proceed when approved, with physical Android and microphone recognition still pending. [Phase 4 test report](docs/PHASE_4_TEST_REPORT.md)
+
 ## Phase 3 multilingual assistant
 
 Speak uses the existing shop services for stock and money queries, bill drafts and corrections, confirmed bills, stock additions, money entries, and personalized product nicknames. Final verification passed 175 backend cases on Windows and in an isolated Docker stack, including all 132 multilingual text cases and 21 Phase 1 and 2 regressions. The isolated ₹60 billing flow passed receipt, dashboard, inventory, cash and duplicate checks. The final pass also fixed drafts that could drop products with missing quantities.
 
-The typed demo is ready for GitHub review. Chrome and Edge detected speech without producing usable text in the final browser probes. Physical Android testing and a successful microphone transcript remain open before Phase 4. [Phase 3 test report](docs/PHASE_3_TEST_REPORT.md)
+The typed demo is ready for GitHub review. Chrome and Edge detected speech without producing usable text in the final browser probes. The Android development build and physical microphone checks are paused by request. [Phase 3 test report](docs/PHASE_3_TEST_REPORT.md)
 
 ## Phase 2 core business operations
 

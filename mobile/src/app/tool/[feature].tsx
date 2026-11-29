@@ -25,7 +25,7 @@ export default function PlannedToolScreen() {
       <ModulePlaceholder
         title={t(tool.title)}
         icon={Features[tool.feature].icon}
-        phaseLabel={t('tool.planned')}
+        phaseLabel={t('intel.plannedFinale')}
         description={t('tool.unavailable')}
         plannedCapabilities={[t(tool.description)]}
       />

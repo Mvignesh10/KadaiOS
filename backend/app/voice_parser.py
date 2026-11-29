@@ -7,6 +7,7 @@ from difflib import SequenceMatcher
 import re
 import sqlite3
 
+from app.intelligence_vocabulary import INTELLIGENCE_INTENTS, PATTERNS as INTELLIGENCE_PATTERNS
 from app.voice_numbers import CONNECTORS, Number, contains, extract_numbers, fixed, normalize_voice, phrases
 from app.voice_vocabulary import (
     CANCEL, CATEGORIES, CONFIRM, CURRENCY, ENGLISH, MORE, NEW_BILL, OTHER_PACKS, PAYMENTS,
@@ -143,6 +144,12 @@ def detect_intent(tokens: tuple[str, ...], language: str, in_bill: bool, has_qua
     present = {key for pack in packs for key, values in pack.items() if contains(tokens, values)}
     if contains(tokens, NEW_BILL):
         return "NEW_BILL"
+    for pack in (INTELLIGENCE_PATTERNS["en"], INTELLIGENCE_PATTERNS.get(language, {})):
+        if pack and contains(tokens, pack["GET_NEAR_EXPIRY"]):
+            return "GET_NEAR_EXPIRY"
+        for intent, group in pack.items():
+            if contains(tokens, group):
+                return intent
     for kind in ("HELP", "LIST_ALIASES", "GET_TRANSACTION_HISTORY", "GET_MONEY_SUMMARY", "CHECK_LOW_STOCK", "GET_NEAR_EXPIRY"):
         if kind in present:
             return kind
@@ -244,7 +251,7 @@ def parse_command(text: str, locale: str, catalogue: Catalogue | None = None, *,
         description = None
         if tuple(word for word in tokens if word != "|") in phrases(CONFIRM):
             intent = "CONFIRM_ACTION"
-        elif contains(tokens, CANCEL):
+        elif contains(tokens, CANCEL) and intent not in INTELLIGENCE_INTENTS:
             named_removal = in_bill and found and (
                 (tokens and tokens[0] in {"no", "without"}) or tokens[-1:] in phrases(CANCEL)
                 or tokens[-2:] in phrases(CANCEL)

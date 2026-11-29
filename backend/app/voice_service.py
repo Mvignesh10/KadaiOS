@@ -15,9 +15,11 @@ from app.commerce import (
     confirm_bill, money_summary, preview_bill, quote_bill_items, record_expense, record_income, transaction_history,
 )
 from app.inventory import list_stock
+from app.intelligence_vocabulary import INTELLIGENCE_INTENTS
 from app.operation_schemas import BillConfirmation, BillDraft, BillItem, ExpenseEntry, IncomeEntry, Operation, StockAddition
 from app.shop_operations import add_stock, digest, now, product_row, run_once, search_products
 from app.voice_messages import message, scaled_text, spoken_unit
+from app.voice_intelligence import answer as intelligence_answer
 from app.voice_numbers import normalize_voice
 from app.voice_parser import Catalogue, Command, Mention, ProductRef, load_catalogue, parse_command, quantity_for
 
@@ -457,6 +459,19 @@ def interpret(conn: sqlite3.Connection, shop: int, state: dict, command: Command
         return response(command, "cancelled", status="cancelled")
     else:
         state.pop("choices", None)
+    intelligence_prompt = state.pop("intelligence_prompt", None)
+    if intelligence_prompt and command.intent == "UNKNOWN" and command.mentions:
+        command.intent = intelligence_prompt
+    if command.intent in INTELLIGENCE_INTENTS:
+        for mention in command.mentions:
+            if len(mention.choices) != 1 or mention.quality != "exact":
+                return choose(state, command, mention)
+        named_query = command.normalized.startswith(("when will ", "how long will "))
+        if not command.mentions and (command.intent == "GET_RESTOCK_QUANTITY" or named_query):
+            state["intelligence_prompt"] = command.intent
+            return ask_product(command, unknown=named_query)
+        spoken, card = intelligence_answer(conn, shop, business_today(), command)
+        return {**response(command, "help", card=card), "message_code": "intelligence", "message": spoken}
     state.pop("action", None)
 
     if command.ambiguity:

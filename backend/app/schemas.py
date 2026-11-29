@@ -170,6 +170,7 @@ class DashboardResponse(BaseModel):
     recent_transactions: list[TransactionResponse]
     low_stock_alerts: list[ProductResponse]
     recent_activity: list[ActivityResponse]
+    intelligence: dict
 
 
 class PreferencesResponse(BaseModel):

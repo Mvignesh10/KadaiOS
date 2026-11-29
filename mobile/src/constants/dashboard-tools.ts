@@ -6,11 +6,11 @@ export const dashboardTools = [
   { feature: 'billing', title: 'tool.bills', description: 'tool.billsDescription', href: '/(tabs)/billing' },
   { feature: 'inventory', title: 'tool.stock', description: 'tool.stockDescription', href: '/(tabs)/inventory' },
   { feature: 'cashFlow', title: 'tool.money', description: 'tool.moneyDescription', href: '/money' },
-  { feature: 'stockout', title: 'feature.stockWarnings', description: 'tool.warningsDescription', href: '/(tabs)/inventory' },
+  { feature: 'stockout', title: 'feature.stockWarnings', description: 'tool.warningsDescription', href: '/stock-warnings' },
   { feature: 'neighbourhood', title: 'feature.nearbyShops', description: 'tool.nearbyDescription' },
   { feature: 'expiryRescue', title: 'feature.saveProducts', description: 'tool.rescueDescription', href: '/rescue' },
   { feature: 'bulkPurchasing', title: 'feature.buyTogether', description: 'tool.bulkDescription' },
-  { feature: 'intelligence', title: 'feature.smartTips', description: 'tool.tipsDescription' },
+  { feature: 'intelligence', title: 'feature.smartTips', description: 'tool.tipsDescription', href: '/smart-tips' },
 ] as const satisfies readonly { feature: FeatureKey; title: CopyKey; description: CopyKey; href?: string }[];
 
 export function toolDestination(tool: (typeof dashboardTools)[number]): Href {

@@ -219,13 +219,14 @@ function getDemoSession(id: number) {
 
 export function businessRead<T>(shop: ShopScope, path: string, filters: Record<string, string> = {}, signal?: AbortSignal) {
   const params = new URLSearchParams({ shop_id: String(shop.id), ...filters });
+  if (path.startsWith('intelligence/')) return scopedRequest<T>(shop, `/api/${path}?${params}`, { signal });
   return requestJson<T>(`/api/${path}?${params}`, { signal }, shop.is_demo);
 }
 
-export async function businessWrite<T>(shop: ShopScope, path: string, body?: object, method = 'POST'): Promise<T> {
+async function scopedRequest<T>(shop: ShopScope, url: string, init: RequestInit): Promise<T> {
   const send = async () => {
     const headers = shop.is_demo ? { 'X-KadaiOS-Demo-Session': (await getDemoSession(shop.id)).token } : undefined;
-    return requestJson<T>(`/api/${path}?shop_id=${shop.id}`, { method, headers, body: JSON.stringify(body) }, shop.is_demo);
+    return requestJson<T>(url, { ...init, headers }, shop.is_demo);
   };
   try {
     return await send();
@@ -234,4 +235,8 @@ export async function businessWrite<T>(shop: ShopScope, path: string, body?: obj
     demoSessions.delete(shop.id);
     return send();
   }
+}
+
+export function businessWrite<T>(shop: ShopScope, path: string, body?: object, method = 'POST'): Promise<T> {
+  return scopedRequest<T>(shop, `/api/${path}?shop_id=${shop.id}`, { method, body: JSON.stringify(body) });
 }

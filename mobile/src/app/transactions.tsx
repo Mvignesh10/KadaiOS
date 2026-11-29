@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useLocalSearchParams } from 'expo-router';
 
 import { BusinessTransactions } from '@/components/BusinessTransactions';
 import { BusinessFeedback, BusinessPage, BusinessSelect, periodKeys, transactionKeys, useBusinessRead } from '@/components/BusinessUI';
@@ -9,18 +10,21 @@ import type { BusinessTransaction, Period, ShopScope, TransactionKind } from '@/
 
 export default function TransactionsScreen() {
   const { activeShop } = useApp();
-  return activeShop ? <Transactions key={activeShop.id} shop={activeShop} /> : null;
+  const { product } = useLocalSearchParams<{ product?: string }>();
+  return activeShop ? <Transactions key={`${activeShop.id}/${product ?? ''}`} shop={activeShop} product={product} /> : null;
 }
 
-function Transactions({ shop }: { shop: ShopScope }) {
+function Transactions({ shop, product }: { shop: ShopScope; product?: string }) {
   const t = useCopy();
   const [kind, setKind] = useState<TransactionKind>('all');
   const [period, setPeriod] = useState<Period>('all');
   const [offset, setOffset] = useState(0);
-  const { result, error, retry } = useBusinessRead<BusinessTransaction[]>(shop, 'transactions', { kind, period, offset: String(offset) });
+  const { result, error, retry } = useBusinessRead<BusinessTransaction[]>(shop, 'transactions', {
+    kind: product ? 'sale' : kind, period, offset: String(offset), ...(product ? { product_id: product } : {}),
+  });
   return (
-    <BusinessPage title={t('ops.history')} back onRefresh={retry} refreshing={!result && !error}>
-      <BusinessSelect label={t('ops.type')} keys={transactionKeys} value={kind} onChange={(value) => { setKind(value); setOffset(0); }} />
+    <BusinessPage title={t(product ? 'intel.salesHistory' : 'ops.history')} back onRefresh={retry} refreshing={!result && !error}>
+      {!product && <BusinessSelect label={t('ops.type')} keys={transactionKeys} value={kind} onChange={(value) => { setKind(value); setOffset(0); }} />}
       <BusinessSelect label={t('ops.period')} keys={periodKeys} value={period} onChange={(value) => { setPeriod(value); setOffset(0); }} />
       {(!result?.length || error) && <BusinessFeedback error={error} retry={retry} empty={!!result} />}
       {result && <BusinessTransactions entries={result} />}

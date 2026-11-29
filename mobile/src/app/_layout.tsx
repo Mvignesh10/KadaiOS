@@ -58,6 +58,9 @@ function AppNavigator() {
           <Stack.Screen name="(tabs)" />
           <Stack.Screen name="settings" />
           <Stack.Screen name="rescue" />
+          <Stack.Screen name="stock-warnings" />
+          <Stack.Screen name="smart-tips" />
+          <Stack.Screen name="notifications" />
           <Stack.Screen name="tool/[feature]" />
           <Stack.Screen name="product" />
           <Stack.Screen name="product-form" />

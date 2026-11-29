@@ -7,6 +7,7 @@ from typing import Iterator
 
 from app.config import DATABASE_PATH
 from app.inventory_schema import INVENTORY_SCHEMA
+from app.intelligence_schema import INTELLIGENCE_SCHEMA
 from app.migrations import migrate_inventory
 from app.operations_migration import migrate_operations
 from app.voice_schema import VOICE_SCHEMA
@@ -133,6 +134,6 @@ def get_db(db_path: Path | None = None) -> Iterator[sqlite3.Connection]:
 def init_db(db_path: Path | None = None) -> None:
     """Apply the schema and convert legacy inventory in one transaction."""
     with get_db(db_path) as conn:
-        conn.executescript("BEGIN IMMEDIATE;\n" + SCHEMA_SQL + INVENTORY_SCHEMA + VOICE_SCHEMA)
+        conn.executescript("BEGIN IMMEDIATE;\n" + SCHEMA_SQL + INVENTORY_SCHEMA + VOICE_SCHEMA + INTELLIGENCE_SCHEMA)
         migrate_inventory(conn)
         migrate_operations(conn)

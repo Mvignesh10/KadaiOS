@@ -189,7 +189,7 @@ def money_summary(conn: sqlite3.Connection, shop: int, today: date | None = None
 
 def transaction_history(
     conn: sqlite3.Connection, shop: int, kind: str = "all", period: str = "all", offset: int = 0,
-    *, financial_only: bool = False,
+    *, financial_only: bool = False, product_id: int | None = None,
 ) -> list[dict]:
     start, end = day_bounds(period)
     entries = conn.execute(
@@ -197,7 +197,10 @@ def transaction_history(
                SELECT s.id, 'sale' kind, s.occurred_at, s.description title, s.payment_method,
                       SUM(i.line_total_paise) amount_paise, NULL quantity_milli, NULL unit, NULL subtype
                FROM sales s JOIN sale_items i ON i.shop_id = s.shop_id AND i.sale_id = s.id
-               WHERE s.shop_id = :shop GROUP BY s.id
+               WHERE s.shop_id = :shop AND (:product IS NULL OR EXISTS (
+                   SELECT 1 FROM sale_items match WHERE match.shop_id = s.shop_id
+                     AND match.sale_id = s.id AND match.product_id = :product
+               )) GROUP BY s.id
                UNION ALL
                SELECT id, 'expense', occurred_at, description, payment_method, amount_paise, NULL, NULL, category
                FROM expenses WHERE shop_id = :shop
@@ -212,8 +215,10 @@ def transaction_history(
                WHERE m.shop_id = :shop AND NOT :financial_only
            )
            SELECT * FROM entries WHERE (:kind = 'all' OR kind = :kind)
+               AND (:product IS NULL OR kind = 'sale')
                AND (:start IS NULL OR occurred_at >= :start AND occurred_at < :end)
            ORDER BY occurred_at DESC, kind, id DESC LIMIT 50 OFFSET :offset""",
-        {"shop": shop, "kind": kind, "start": start, "end": end, "offset": offset, "financial_only": financial_only},
+        {"shop": shop, "kind": kind, "start": start, "end": end, "offset": offset,
+         "financial_only": financial_only, "product": product_id},
     )
     return [dict(row) for row in entries]

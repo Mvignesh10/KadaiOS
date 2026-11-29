@@ -57,6 +57,50 @@ def add_demo_shop(conn: sqlite3.Connection, name: str, owner: str, language: str
     return shop_id
 
 
+def seed_demo_history(conn, shop, catalog, today, shop_index):
+    """Add completed counter sales and balanced batch movements to a new fixture."""
+    for days_ago in range(14, 0, -1):
+        day = today - timedelta(days=days_ago)
+        stamp = business_stamp(day, 11)
+        sale = conn.execute(
+            """INSERT INTO sales (shop_id, occurred_at, description, payment_method)
+               VALUES (?, ?, 'Simulated historical counter sale', ?)""",
+            (shop, stamp, "upi" if days_ago % 3 == 0 else "cash"),
+        ).lastrowid
+        for name, quantity in (("Milk", 2000), ("Rice", 2000 if days_ago <= 7 else 1000)):
+            product, unit, cost, price, *_ = catalog[name]
+            batch = conn.execute(
+                """INSERT INTO inventory_batches
+                   (shop_id,product_id,quantity_milli,purchase_date,expiry_date,purchase_price_paise)
+                   VALUES (?,?,0,?,?,?)""",
+                (shop, product, day.isoformat(), day.isoformat() if name == "Milk" else None, cost),
+            ).lastrowid
+            conn.execute(
+                """INSERT INTO sale_items
+                   (sale_id,shop_id,product_id,quantity_milli,unit_price_paise,product_name,unit)
+                   VALUES (?,?,?,?,?,?,?)""",
+                (sale, shop, product, quantity, price, name, unit),
+            )
+            conn.executemany(
+                """INSERT INTO stock_movements
+                   (shop_id,product_id,batch_id,sale_id,occurred_at,kind,quantity_delta_milli)
+                   VALUES (?,?,?,?,?,?,?)""",
+                ((shop, product, batch, None, business_stamp(day, 8), "purchase", quantity),
+                 (shop, product, batch, sale, stamp, "sale", -quantity)),
+            )
+        if days_ago in {3, 8, 14}:
+            conn.execute(
+                """INSERT INTO expenses (shop_id,occurred_at,amount_paise,category,description,payment_method)
+                   VALUES (?, ?, ?, 'transport', 'Simulated freight', 'cash')""",
+                (shop, stamp, 3500 + 500 * shop_index),
+            )
+        if days_ago in {7, 12}:
+            conn.execute(
+                """INSERT INTO other_income (shop_id,occurred_at,amount_paise,description,payment_method)
+                   VALUES (?, ?, ?, 'Simulated crate return', 'upi')""", (shop, stamp, 2500),
+            )
+
+
 def seed_database(conn: sqlite3.Connection) -> None:
     """Install the demo once, preserving any older simulated or owned stock."""
     conn.execute("BEGIN IMMEDIATE")
@@ -68,6 +112,7 @@ def seed_database(conn: sqlite3.Connection) -> None:
     today = seeded_at.date()
     receipt_day = today - timedelta(days=3)
     now = utc_stamp(seeded_at)
+    fresh = not conn.execute("SELECT 1 FROM shops LIMIT 1").fetchone()
     legacy_preferences = conn.execute("SELECT * FROM preferences WHERE id = 1").fetchone()
     catalog = {}
     for name, category, unit, purchase, price, stock, threshold, shelf_life, translations in PRODUCTS:
@@ -107,18 +152,22 @@ def seed_database(conn: sqlite3.Connection) -> None:
                    VALUES (?, ?, ?, ?, ?)""",
                 (shop, product_id, purchase, price, threshold),
             )
+            if fresh and index == 0 and product_name == "Bread":
+                remaining, shelf_life = 5000, 1
             expiry = (today + timedelta(days=shelf_life)).isoformat() if shelf_life is not None else None
+            purchased = today - timedelta(days=14) if fresh and not expiry else receipt_day
             batch = conn.execute(
-                """INSERT INTO inventory_batches (shop_id, product_id, quantity_milli, purchase_date, expiry_date)
-                   VALUES (?, ?, ?, ?, ?)""",
-                (shop, product_id, remaining, receipt_day.isoformat(), expiry),
+                """INSERT INTO inventory_batches
+                   (shop_id, product_id, quantity_milli, purchase_date, expiry_date, purchase_price_paise)
+                   VALUES (?, ?, ?, ?, ?, ?)""",
+                (shop, product_id, remaining, purchased.isoformat(), expiry, purchase if fresh else None),
             ).lastrowid
             batches[product_name] = batch
             conn.execute(
                 """INSERT INTO stock_movements
                    (shop_id, product_id, batch_id, occurred_at, kind, quantity_delta_milli)
                    VALUES (?, ?, ?, ?, 'purchase', ?)""",
-                (shop, product_id, batch, business_stamp(receipt_day), remaining + sold),
+                (shop, product_id, batch, business_stamp(purchased), remaining + sold),
             )
 
         for occurred_at, items in events:
@@ -145,5 +194,19 @@ def seed_database(conn: sqlite3.Connection) -> None:
                VALUES (?, ?, ?, 'Transport', 'Simulated delivery expense')""",
             [(shop, timestamp, amount + index * 250) for (timestamp, _), amount in zip(events, (18500, 4200))],
         )
+        if fresh:
+            seed_demo_history(conn, shop, catalog, today, index)
+            product, _, cost, *_ = catalog["Tomato"]
+            expired = today - timedelta(days=1)
+            batch = conn.execute(
+                """INSERT INTO inventory_batches
+                   (shop_id,product_id,quantity_milli,purchase_date,expiry_date,purchase_price_paise)
+                   VALUES (?,?,500,?,?,?)""", (shop, product, receipt_day.isoformat(), expired.isoformat(), cost),
+            ).lastrowid
+            conn.execute(
+                """INSERT INTO stock_movements
+                   (shop_id,product_id,batch_id,occurred_at,kind,quantity_delta_milli)
+                   VALUES (?,?,?,?,'purchase',500)""", (shop, product, batch, business_stamp(receipt_day)),
+            )
 
     conn.execute("INSERT INTO initialization_steps(name) VALUES (?)", (step,))

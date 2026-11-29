@@ -11,20 +11,21 @@ import type { ProductDetails, ShopScope } from '@/types/operations';
 
 export default function ProductScreen() {
   const { activeShop } = useApp();
-  const { id } = useLocalSearchParams<{ id: string }>();
-  return activeShop && id ? <Details key={`${activeShop.id}/${id}`} shop={activeShop} id={id} /> : null;
+  const { id, batch } = useLocalSearchParams<{ id: string; batch?: string }>();
+  return activeShop && id ? <Details key={`${activeShop.id}/${id}/${batch ?? ''}`} shop={activeShop} id={id} batch={batch} /> : null;
 }
 
-function Details({ shop, id }: { shop: ShopScope; id: string }) {
+function Details({ shop, id, batch }: { shop: ShopScope; id: string; batch?: string }) {
   const router = useRouter();
   const { t, money, number, name, date, time, unit } = useBusinessFormat();
   const { result, error, retry } = useBusinessRead<ProductDetails>(shop, `products/${encodeURIComponent(id)}`);
   const mutation = useBusinessMutation(shop);
   const [confirming, setConfirming] = useState(false);
   const product = result?.product;
+  const displayedBatches = result?.batches.filter((item) => !batch || String(item.id) === batch) ?? [];
   const quantity = (milli: number) => `${number(milli / 1000)} ${unit(product?.unit ?? '')}`;
   return (
-    <BusinessPage title={product ? name(product) : t('ops.product')} back>
+    <BusinessPage title={batch ? t('intel.batchDetails') : product ? name(product) : t('ops.product')} back>
       {!result || !product ? <BusinessFeedback error={error} retry={retry} /> : <>
         <BusinessCard tone="info">
           <BusinessLine label={t('ops.status')} value={t(product.archived_at ? 'ops.archived' : !product.available_quantity_milli
@@ -52,8 +53,8 @@ function Details({ shop, id }: { shop: ShopScope; id: string }) {
           <SecondaryButton label={t('ops.archive')} onPress={() => setConfirming(true)} />
         </>)}
         <BusinessHeading>{t('ops.batches')}</BusinessHeading>
-        {!result.batches.length && <BusinessFeedback empty />}
-        {result.batches.map((batch) => (
+        {!displayedBatches.length && <BusinessFeedback empty />}
+        {displayedBatches.map((batch) => (
           <BusinessCard key={batch.id}>
             <BusinessLine label={t('ops.quantity')} value={quantity(batch.quantity_milli)} />
             <BusinessLine label={t('ops.purchaseDate')} value={date(batch.purchase_date)} />

@@ -1,5 +1,6 @@
 import { Image } from 'expo-image';
 import { useFocusEffect, useRouter } from 'expo-router';
+import { IntelligenceHighlights } from '@/components/IntelligenceCards';
 import { useCallback, useState } from 'react';
 import { Platform, RefreshControl, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { Text } from '@/components/ui/text';
@@ -91,6 +92,7 @@ export default function DashboardScreen() {
   }, [refreshDashboard]));
 
   const alerts = data ? alertOrder.flatMap((kind) => data.alerts.filter((item) => item.kind === kind)) : [];
+  const notificationCount = data?.intelligence?.notification_count ?? alerts.length;
   const topAlerts = alertOrder.flatMap((kind) => alerts.find((item) => item.kind === kind) ?? []);
   const checking = loadingDashboard || (!data && !error);
   const connected = data && !error;
@@ -122,10 +124,10 @@ export default function DashboardScreen() {
               <IconButton label={t('common.refresh')} icon="refresh-outline" onPress={refresh}
                 loading={loadingDashboard} disabled={!!switching} />
               <View>
-                <IconButton label={t('dashboard.notifications', { count: number.format(alerts.length) })}
-                  icon={alerts.length ? 'notifications' : 'notifications-outline'}
-                  onPress={() => setDialog('alerts')} disabled={!data || !!switching} />
-                {alerts.length > 0 && <View pointerEvents="none" aria-hidden style={styles.notificationDot} />}
+                <IconButton label={t('dashboard.notifications', { count: number.format(notificationCount) })}
+                  icon={notificationCount ? 'notifications' : 'notifications-outline'}
+                  onPress={() => router.push('/notifications')} disabled={!data || !!switching} />
+                {notificationCount > 0 && <View pointerEvents="none" aria-hidden style={styles.notificationDot} />}
               </View>
               <IconButton label={t('settings.title')} icon="settings-outline" onPress={() => router.navigate('/settings')} />
             </View>
@@ -199,6 +201,7 @@ export default function DashboardScreen() {
 
             <View style={styles.section}>
               <SectionTitle>{t('attention.title')}</SectionTitle>
+              {data.intelligence && <IntelligenceHighlights summary={data.intelligence} />}
               <DashboardAlerts alerts={topAlerts} language={preferredLanguage} />
               {alerts.length > topAlerts.length &&
                 <SecondaryButton label={t('attention.viewAll', { count: number.format(alerts.length) })}
