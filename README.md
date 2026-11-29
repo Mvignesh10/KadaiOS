@@ -191,6 +191,19 @@ The following figures are **reported in the repository's Phase 3 and Phase 4 tes
 | Streamlit local tests | Documented page, billing, stock, alias, isolation and reset checks; simulated speech events are not live microphone accuracy tests |
 | Physical Android | Phase 1 launch/demo reported by owner; later device and microphone acceptance checks require actual evidence |
 
+### Phase 6 final verification
+
+| Check | Verified result |
+|---|---|
+| Automated tests | **250 unique tests passed, 0 failed.** The same 243 backend regression tests passed on Windows and inside the fresh Linux container. The 7 Streamlit integration tests passed. |
+| Multilingual transcripts | **132 cases passed within the backend suite**, including Tamil and Tanglish. |
+| Frontend and localization | Six supported languages, 525 matching localization keys, and passing TypeScript and ESLint checks. |
+| Fresh Docker checkout | An isolated checkout built and started with `docker compose up`. Chrome opened the actual Expo application and reached the same-origin API. Startup seeded the fictional shops without a `.env` file or mandatory API keys. |
+| SQLite persistence | A ?56 cash sale and its stock deduction, receipt, movement and totals survived restarting the isolated backend. Repeated confirmation returned the same receipt. |
+| Public Streamlit | Signed-out Chrome verified public access, typed billing, inventory and intelligence screens. A separate browser context retained its original demo totals. |
+
+The multilingual results verify **text transcript processing**. A separate Chrome microphone-path probe with generated audio returned ?no speech,? so successful microphone transcription remains unverified. Native English synthesis reported start and completion events. Physical-device microphone acceptance and audible playback quality remain pending. [Phase 6 final test report](docs/PHASE_6_FINAL_TEST_REPORT.md)
+
 **Functional baseline examples (controlled fixtures):**
 
 - Phase 3: reviewed ₹100 draft corrected to ₹60; one Cash sale, milk stock 3 → 1, bread unchanged; duplicate confirmation and rollback tested.

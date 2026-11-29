@@ -6,6 +6,7 @@
 /streamlit_demo
 /.streamlit
 /.streamlit-venv
+/.venv-streamlit
 /docker-compose.yml
 /.phase1-qa
 
@@ -18,6 +19,8 @@
 .pypirc
 credentials.json
 secrets.json
+secrets.toml
+service-account*.json
 id_rsa
 id_ed25519
 *.pem
@@ -47,6 +50,16 @@ coverage
 *.sqlite3
 *.sqlite3-shm
 *.sqlite3-wal
+recordings
+audio-recordings
+*.wav
+*.mp3
+*.m4a
+*.aac
+*.flac
+*.ogg
+*.opus
+*.webm
 
 # Expo and generated build files
 node_modules
