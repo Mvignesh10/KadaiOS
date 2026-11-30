@@ -28,6 +28,14 @@ Open **http://localhost:3000** and choose **Try Demo Shop → Murugan Stores**. 
 
 To rebuild after a code change, run `docker compose up --build`. To stop the local stack and retain its database, run `docker compose down`. Do not use `down -v` unless you intend to delete the database volume. The existing Compose configuration uses fixed resource names; inspect port and volume conflicts before attempting isolated runs on the same machine.
 
+## Live Demo
+
+[Launch KadaiOS](https://footing-attractor-running.ngrok-free.dev)
+
+The original KadaiOS web interface is accessible through an ngrok HTTPS tunnel.
+
+Note: Live availability depends on the host machine, Docker services and ngrok tunnel remaining active.
+
 ## 2. Problem and solution
 
 Small retailers often track sales, stock and expenses manually. Typing product names, switching between business tools and interpreting analytics can be difficult for shopkeepers who prefer a local language. Missed stock shortages and approaching expiry dates also create avoidable business losses.
