@@ -1,6 +1,7 @@
 (() => {
   const origin = location.origin;
-  const componentRoot = "/component/kadaios_expo_component.kadaios/";
+  const componentRoot = new URL(".", document.currentScript.src).pathname;
+  window.__kadaiosComponentBase = componentRoot.slice(0, -1);
   const browserFetch = window.fetch.bind(window);
   const queue = [];
   let ready = false;
@@ -113,6 +114,8 @@
   if (location.pathname === componentRoot + "index.html") {
     history.replaceState(history.state, "", componentRoot + location.search + location.hash);
   }
-  navigator.serviceWorker?.register(componentRoot + "navigation-worker.js", { scope: componentRoot })
+  navigator.serviceWorker?.register(componentRoot + "navigation-worker.js", {
+    scope: componentRoot, updateViaCache: "none",
+  })
     .catch(error => console.warn("KadaiOS deep-link refresh is unavailable", error.message));
 })();

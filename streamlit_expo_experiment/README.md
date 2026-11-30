@@ -14,20 +14,20 @@ python -m venv .venv-streamlit-expo
 .\.venv-streamlit-expo\Scripts\python.exe -m streamlit run streamlit_expo_experiment/app.py --server.address 127.0.0.1
 ```
 
-Open `http://127.0.0.1:8501`. The checked-out `frontend/` directory is the deployment bundle. Rebuild it whenever the mobile source or the component transport changes. The build adds the Streamlit asset mount to the Expo configuration during export, restores the mobile configuration on exit, and includes the generated vendor fonts and icons with the bundle.
+Open `http://127.0.0.1:8501`. The checked-out `frontend/` directory is the deployment bundle. Rebuild it whenever the mobile source or component code changes. The build restores the mobile configuration on exit and includes the generated vendor fonts and icons. The component bootstrap derives the asset and Expo Router base from its own script URL, so the same bundle can load at Streamlit’s local root or under Community Cloud’s `/~/+/` prefix.
 
 ## Community Cloud settings after approval
 
 | Setting | Value |
 | --- | --- |
-| Git branch | `experiment/streamlit-expo-ui` |
+| Git branch | `main` during the temporary Community Cloud experiment |
 | Main file path | `streamlit_expo_experiment/app.py` |
 | Python | `3.12` |
 | Dependencies | `streamlit_expo_experiment/requirements.txt` |
 | Streamlit settings | Repository-root `.streamlit/config.toml` |
 | Secrets | None required |
 
-Community Cloud needs the branch and built assets in GitHub. The deployment expects Streamlit at the root of its app origin, with its standard component route and WebSocket support. It sends requests through Streamlit’s own component channel and uses FastAPI in-process. [Streamlit components](https://docs.streamlit.io/develop/concepts/custom-components/components-v1/intro) · [Community Cloud deployment](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/deploy) · [Dependency file placement](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/app-dependencies)
+Community Cloud needs the selected branch and built assets in GitHub. The deployment uses Streamlit’s standard same-origin component route and WebSocket support. It sends requests through Streamlit’s component channel and uses FastAPI in-process. [Streamlit components](https://docs.streamlit.io/develop/concepts/custom-components/components-v1/intro) · [Community Cloud deployment](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/deploy) · [Dependency file placement](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/app-dependencies)
 
 ## Data and browser behaviour
 
@@ -38,6 +38,8 @@ The bridge accepts an explicit list of methods and application routes. It uses p
 The component’s scoped service worker reloads the Expo entry from nested application routes. Browsers that block this worker can still use in-app navigation. Direct nested-route refresh and iframe storage depend on the browser’s policies. The genuine microphone UI uses Web Speech and falls back to typed commands. Hosted permissions depend on the HTTPS origin, browser and all ancestor iframe policies. [Streamlit iframe limitations](https://docs.streamlit.io/develop/concepts/custom-components/components-v1/limitations)
 
 ## Local verification
+
+The hosted component loaded its HTML at `/~/+/component/kadaios_expo_component.kadaios/index.html`. The old export requested the bridge, Metro runtime, entry and common bundles from the unprefixed `/component/` route. All four requests returned HTTP 200 with `text/html` and the same bytes as the Community Cloud page at the site root. Chrome rejected the scripts, so Streamlit never received the ready handshake. The separate `/api/v2/user/details` 404 was initiated by Community Cloud's own `/-/build/assets/` scripts. To reproduce the hosted mount locally, add `--server.baseUrlPath=~/+` to the Streamlit command and open `http://127.0.0.1:8501/~/+/`.
 
 - The Expo 58.1.0 production export rendered in Streamlit 1.66.0. All six welcome, dashboard and Speak screenshot pairs matched pixel for pixel at 1280 × 850 and 390 × 844. The reference was the original Expo export served at `localhost:3000` by a temporary host proxy. Screenshots show settled states.
 - Chrome loaded the JavaScript, fonts, SVG branding and PNG images. All six language selections rendered localized welcome screens. Browser Back returned from language selection. Reloading the component on Speak kept the route and the visitor database. A full Streamlit page refresh opened a fresh visitor database and restored the browser’s demo-shop selection.
