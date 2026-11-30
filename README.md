@@ -21,7 +21,7 @@ Open **http://localhost:3000** and choose **Try Demo Shop → Murugan Stores**. 
 | Evaluation application | http://localhost:3000 |
 | Backend health | http://localhost:8000/health |
 | API documentation | http://localhost:8000/docs |
-| Optional interactive web demo | [kadaios.streamlit.app](https://kadaios.streamlit.app/) |
+| Interactive web demo | [kadaios](https://footing-attractor-running.ngrok-free.dev) |
 | Android demo video | Uploaded to YouTube; insert the actual video URL before submission. |
 
 <!-- TODO: Replace the video status above with the public/unlisted YouTube URL. -->
