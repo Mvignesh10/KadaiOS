@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="384" height="204" viewBox="0 0 384 204">
+  <title>A neighbourhood grocer speaking into a mobile phone</title>
+  <rect width="384" height="204" fill="#FFF0C4"/>
+  <circle cx="285" cy="68" r="43" fill="#FFCB47"/>
+  <path d="M0 158h384v46H0z" fill="#F2D7A1"/>
+  <path d="M0 183h384" stroke="#E7C68A" stroke-width="2"/>
+  <path d="M0 171h384" stroke="#FFF8E9" stroke-width="2"/>
+
+  <!-- Kirana shop with a striped canopy, shelves and an open doorway -->
+  <path d="M35 52h179v110H35z" fill="#FFF8E9"/>
+  <rect x="75" y="22" width="101" height="32" rx="6" fill="#115E48"/>
+  <path d="M91 34h32m-32 8h25m17 0h26" stroke="#FFCB47" stroke-width="3" stroke-linecap="round"/>
+  <path d="M33 54h183l13 22H20z" fill="#FFCB47"/>
+  <path d="M62 54h25l-6 22H53zm51 0h25l2 22h-28zm51 0h25l10 22h-28z" fill="#FF8652"/>
+  <path d="M20 76h209v5a15 15 0 0 1-30 0 15 15 0 0 1-30 0 15 15 0 0 1-30 0 15 15 0 0 1-30 0 15 15 0 0 1-30 0 15 15 0 0 1-30 0 15 15 0 0 1-29 0z" fill="#FFCB47"/>
+  <path d="M49 76h30v5a15 15 0 0 1-30 0zm60 0h30v5a15 15 0 0 1-30 0zm60 0h30v5a15 15 0 0 1-30 0z" fill="#FF8652"/>
+  <rect x="46" y="102" width="95" height="48" rx="4" fill="#DDF3DD"/>
+  <path d="M46 124h95m-95 21h95" stroke="#115E48" stroke-width="3"/>
+  <path d="M54 113h12v10H54zm19-6h11v16H73zm21 5h17v11H94zm21-4h16v15h-16z" fill="#3979D6"/>
+  <path d="M56 134h13v10H56zm21-4h14v14H77zm31 4h17v10h-17z" fill="#FF8652"/>
+  <path d="M153 160v-36a25 25 0 0 1 50 0v36z" fill="#115E48"/>
+  <path d="M180 111v48m-23-18h43" stroke="#367B63" stroke-width="2"/>
+  <path d="M29 157h190v8H29z" fill="#115E48"/>
+  <path d="M16 176c-3-13 6-19 12-27l-3-7h18l-3 7c6 9 15 15 12 27z" fill="#FF8652"/>
+  <path d="M26 150h16m-13 14h10" stroke="#873C23" stroke-width="2" stroke-linecap="round"/>
+  <path d="M160 168h47l-5 16h-37z" fill="#FFCB47"/>
+  <path d="M169 170c0-17 29-17 29 0m-29 7h29" fill="none" stroke="#115E48" stroke-width="2" stroke-linecap="round"/>
+
+  <!-- Shopkeeper in everyday clothes with a phone held near her face -->
+  <ellipse cx="282" cy="188" rx="51" ry="6" fill="#E1BE7F"/>
+  <path d="M235 180l6-45c4-22 21-29 38-29 21 0 35 12 39 33l5 41a5 5 0 0 1-5 6h-78a5 5 0 0 1-5-6z" fill="#3979D6"/>
+  <path d="M253 113c8 13 26 33 64 50l3 17-8 6c-28-8-56-30-72-47 1-13 6-20 13-26z" fill="#DDF3DD"/>
+  <path d="M257 99c-12-7-16-20-12-33 5-16 18-24 35-22 18 2 29 15 28 34l-2 23-25 11z" fill="#172B23"/>
+  <circle cx="248" cy="92" r="13" fill="#172B23"/>
+  <path d="M268 96v13c0 9 16 11 20 2V96z" fill="#A65436"/>
+  <path d="M260 72c5-1 12-6 16-12 6 8 13 10 24 12v8c0 16-8 24-19 24-14 0-23-12-23-27z" fill="#B96C47"/>
+  <path d="M287 78h2m0 12c3 1 6 0 8-2" stroke="#4B291D" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="263" cy="89" r="3" fill="#FFCB47"/>
+  <path d="M296 151l13-13 8-24a7 7 0 0 1 13 4l-7 29c-1 4-3 7-6 9l-18 14z" fill="#B96C47"/>
+  <rect x="316" y="88" width="18" height="32" rx="4" transform="rotate(9 325 104)" fill="#115E48"/>
+  <path d="M323 93l6 1" stroke="#DDF3DD" stroke-width="2" stroke-linecap="round"/>
+
+  <!-- Voice message cue -->
+  <path d="M332 36h28a12 12 0 0 1 12 12v11a12 12 0 0 1-12 12h-19l-12 9v-9a12 12 0 0 1-9-12V48a12 12 0 0 1 12-12z" fill="#115E48"/>
+  <path d="M330 52v5m8-9v13m8-17v21m8-17v13m8-9v5" stroke="#FFF8E9" stroke-width="2.8" stroke-linecap="round"/>
+</svg>

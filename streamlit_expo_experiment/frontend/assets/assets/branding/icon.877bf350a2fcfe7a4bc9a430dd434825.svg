@@ -1,0 +1,67 @@
+<!-- KadaiOS official Round 2 brand icon
+     Standalone icon, 256×256, transparent background.
+     Primary use: app icon source, social media, favicon base. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="KadaiOS brand icon">
+  <title>KadaiOS</title>
+  <desc>KadaiOS brand icon — a traditional Indian neighbourhood shop with an integrated microphone archway, colourful scalloped awning, and AI sparkle.</desc>
+
+  <!-- App icon rounded-square background -->
+  <rect x="8" y="8" width="240" height="240" rx="54" ry="54" fill="#115E48"/>
+
+  <!-- === Sound waves flanking the building === -->
+  <!-- Left waves -->
+  <path d="M 38 90 C 28 110 28 142 38 162" fill="none" stroke="#FFCB47" stroke-width="8.5" stroke-linecap="round"/>
+  <path d="M 24 76 C 10 108 10 148 24 180" fill="none" stroke="#FFCB47" stroke-width="6.5" stroke-linecap="round" opacity="0.55"/>
+  <!-- Right waves -->
+  <path d="M 218 90 C 228 110 228 142 218 162" fill="none" stroke="#FFCB47" stroke-width="8.5" stroke-linecap="round"/>
+  <path d="M 232 76 C 246 108 246 148 232 180" fill="none" stroke="#FFCB47" stroke-width="6.5" stroke-linecap="round" opacity="0.55"/>
+
+  <!-- === AI Sparkle — top right === -->
+  <path d="M 207 26 L 212 40 L 226 45 L 212 50 L 207 64 L 202 50 L 188 45 L 202 40 Z" fill="#FFCB47"/>
+
+  <!-- === Shop building body === -->
+  <path d="M 52 108 H 204 V 190 C 204 200 196 208 186 208 H 70 C 60 208 52 200 52 190 Z" fill="#FFF8E9"/>
+
+  <!-- === Awning horizontal beam === -->
+  <rect x="46" y="56" width="164" height="14" rx="7" fill="#FFCB47"/>
+
+  <!-- === Scalloped striped awning — 5 panels === -->
+  <!-- Panel 1: Orange -->
+  <path d="M 46 68 H 79.6 V 100 C 79.6 109.4 72.8 117 64 117 C 55.2 117 46 109.4 46 100 Z" fill="#FF8652"/>
+  <!-- Panel 2: Cream -->
+  <path d="M 79.6 68 H 113.2 V 100 C 113.2 109.4 106.4 117 97.6 117 C 88.8 117 79.6 109.4 79.6 100 Z" fill="#FFF8E9"/>
+  <!-- Panel 3: Turmeric (centre) -->
+  <path d="M 113.2 68 H 142.8 V 100 C 142.8 109.4 136 117 128 117 C 120 117 113.2 109.4 113.2 100 Z" fill="#FFCB47"/>
+  <!-- Panel 4: Cream -->
+  <path d="M 142.8 68 H 176.4 V 100 C 176.4 109.4 169.6 117 160.8 117 C 152 117 142.8 109.4 142.8 100 Z" fill="#FFF8E9"/>
+  <!-- Panel 5: Orange -->
+  <path d="M 176.4 68 H 210 V 100 C 210 109.4 200.8 117 192 117 C 183.2 117 176.4 109.4 176.4 100 Z" fill="#FF8652"/>
+
+  <!-- === Microphone Arch Doorway (the central innovation) ===
+       The arched door IS the microphone capsule.
+       Arch width 90, arch inner top at y=108, bottom at y=208. -->
+  <!-- Arch fill (Market Green — same as background, creates the arch cutout feel) -->
+  <path d="M 83 208 L 83 152 C 83 127 103 108 128 108 C 153 108 173 127 173 152 L 173 208 Z" fill="#115E48"/>
+
+  <!-- Mic capsule body — turmeric yellow pill inside the arch -->
+  <rect x="110" y="118" width="36" height="52" rx="18" fill="#FFCB47"/>
+
+  <!-- Mic grille lines -->
+  <rect x="119" y="131" width="18" height="5" rx="2.5" fill="#115E48"/>
+  <rect x="119" y="143" width="18" height="5" rx="2.5" fill="#115E48"/>
+  <rect x="119" y="155" width="18" height="5" rx="2.5" fill="#115E48"/>
+
+  <!-- Mic cradle arc (stand top) -->
+  <path d="M 101 152 A 27 27 0 0 0 155 152" fill="none" stroke="#FFF8E9" stroke-width="8" stroke-linecap="round"/>
+
+  <!-- Mic stand pole -->
+  <line x1="128" y1="179" x2="128" y2="197" stroke="#FF8652" stroke-width="9" stroke-linecap="round"/>
+  <!-- Mic stand base -->
+  <line x1="104" y1="198" x2="152" y2="198" stroke="#FF8652" stroke-width="9" stroke-linecap="round"/>
+
+  <!-- === Shop windows on either side of arch === -->
+  <!-- Left window -->
+  <rect x="62" y="128" width="20" height="20" rx="5" fill="#3979D6" opacity="0.75"/>
+  <!-- Right window -->
+  <rect x="174" y="128" width="20" height="20" rx="5" fill="#3979D6" opacity="0.75"/>
+</svg>
